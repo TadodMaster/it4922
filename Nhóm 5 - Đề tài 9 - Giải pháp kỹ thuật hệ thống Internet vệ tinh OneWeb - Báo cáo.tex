@@ -1,0 +1,2227 @@
+%% ============================================================================
+%%  ĐỀ TÀI 9 – GIẢI PHÁP KỸ THUẬT CỦA HỆ THỐNG ONEWEB
+%%  Báo cáo dạng tài liệu (học tập + phục vụ thuyết trình)
+%%  Biên dịch:  xelatex OneWeb_BaoCao.tex   (chạy 2 lần để có mục lục)
+%%  Số liệu cập nhật đến: 19/11/2026
+%% ============================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+%% ---------- Font & ngôn ngữ (XeLaTeX) ----------
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{DejaVu Sans Mono}[Scale=0.85]
+\usepackage[provide=*,vietnamese]{babel}
+
+%% ---------- Bố cục trang ----------
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm,headheight=15pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.2}
+\setlength{\parskip}{4pt}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily Đề tài 9 -- Hệ thống OneWeb}
+\fancyhead[R]{\footnotesize\sffamily\nouppercase{\leftmark}}
+\renewcommand{\chaptermark}[1]{\markboth{\ifnum\value{chapter}>0 \chaptername\ \thechapter. \fi #1}{}}
+\renewcommand{\sectionmark}[1]{}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{5}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+%% ---------- Toán, bảng, danh sách ----------
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,longtable,multirow,array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,sf},format=hang}
+\usepackage{float}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]{\sffamily\bfseries\Large\color{owblue}}{\chaptertitlename\ \thechapter}{8pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{-10pt}{18pt}
+\titleformat{\section}{\sffamily\bfseries\large\color{owblue}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{owdark}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\bfseries\itshape\normalsize}{\thesubsubsection}{0.6em}{}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+%% ---------- Màu ----------
+\definecolor{owblue}{RGB}{0,72,140}
+\definecolor{owdark}{RGB}{30,40,60}
+\definecolor{owlight}{RGB}{225,236,248}
+\definecolor{oworange}{RGB}{230,120,20}
+\definecolor{owgreen}{RGB}{30,130,76}
+\definecolor{owred}{RGB}{190,30,45}
+\definecolor{owgray}{RGB}{120,120,120}
+\definecolor{kuband}{RGB}{60,130,200}
+\definecolor{kaband}{RGB}{200,90,40}
+
+%% ---------- Hộp ghi chú ----------
+\usepackage[most]{tcolorbox}
+\newtcolorbox{ghinho}[1][Ghi nhớ]{enhanced,breakable,colback=owlight,colframe=owblue,
+  fonttitle=\bfseries\sffamily,title=#1,arc=2mm,boxrule=0.8pt,left=6pt,right=6pt}
+\newtcolorbox{ghinhou}[1][Ghi nhớ]{enhanced,unbreakable,colback=owlight,colframe=owblue,
+  fonttitle=\bfseries\sffamily,title=#1,arc=2mm,boxrule=0.8pt,left=6pt,right=6pt}
+\newtcolorbox{thuyettrinh}[1][Gợi ý khi thuyết trình]{enhanced,breakable,colback=orange!6,colframe=oworange,
+  fonttitle=\bfseries\sffamily,title={\faIcon #1},arc=2mm,boxrule=0.8pt,left=6pt,right=6pt}
+\newcommand{\faIcon}{\ding{43}~}
+\usepackage{pifont}
+\newtcolorbox{vidu}[1][Ví dụ tính toán]{enhanced,breakable,colback=green!4,colframe=owgreen,
+  fonttitle=\bfseries\sffamily,title=#1,arc=2mm,boxrule=0.8pt,left=6pt,right=6pt}
+\newtcolorbox{canhbao}[1][Lưu ý]{enhanced,breakable,colback=red!4,colframe=owred,
+  fonttitle=\bfseries\sffamily,title=#1,arc=2mm,boxrule=0.8pt,left=6pt,right=6pt}
+
+%% ---------- TikZ / pgfplots ----------
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,shapes.misc,
+  decorations.pathreplacing,decorations.markings,patterns,fit,backgrounds,shadows,angles,quotes,babel}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\tikzset{
+  khoi/.style={draw=owblue,fill=owlight,rounded corners=2pt,align=center,font=\small\sffamily,
+    minimum height=0.9cm,inner sep=4pt},
+  khoicam/.style={draw=oworange,fill=orange!10,rounded corners=2pt,align=center,font=\small\sffamily,
+    minimum height=0.9cm,inner sep=4pt},
+  khoixanh/.style={draw=owgreen,fill=green!8,rounded corners=2pt,align=center,font=\small\sffamily,
+    minimum height=0.9cm,inner sep=4pt},
+  muiten/.style={-{Stealth[length=2.6mm]},thick},
+  nhan/.style={font=\footnotesize\sffamily,align=center},
+}
+
+%% ---------- Liên kết ----------
+\usepackage{xurl}
+\usepackage[hidelinks,unicode]{hyperref}
+\usepackage{bookmark}
+
+%% ---------- Lệnh tiện ích ----------
+\newcommand{\GHz}{\,GHz}
+\newcommand{\MHz}{\,MHz}
+\newcommand{\km}{\,km}
+\newcommand{\ms}{\,ms}
+\newcommand{\dB}{\,dB}
+\newcommand{\eng}[1]{\textit{(#1)}}
+\renewcommand{\arraystretch}{1.25}
+
+\begin{document}
+
+%% ============================================================================
+%%  TRANG BÌA
+%% ============================================================================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[owblue] (current page.north west) rectangle ([yshift=-5.2cm]current page.north east);
+  \fill[oworange] ([yshift=-5.2cm]current page.north west) rectangle ([yshift=-5.45cm]current page.north east);
+  % trang trí: quỹ đạo
+  \begin{scope}[shift={([xshift=-3.4cm,yshift=7.2cm]current page.south east)},scale=0.72]
+    \fill[owlight] (0,0) circle (2.2);
+    \draw[owblue!60,thick] (0,0) circle (2.2);
+    \foreach \a in {0,15,...,165}{
+      \draw[owblue!50] (\a:3.0) -- (\a+180:3.0);
+    }
+    \draw[owblue,dashed] (0,0) circle (3.0);
+    \foreach \a in {10,55,100,145,190,235,280,325}{
+      \fill[oworange] (\a:3.0) circle (2.5pt);
+    }
+  \end{scope}
+\end{tikzpicture}
+
+\vspace*{-1.6cm}
+{\color{white}\sffamily
+\begin{center}
+{\large BÁO CÁO CHUYÊN ĐỀ}\\[6pt]
+{\Large\bfseries THÔNG TIN VỆ TINH -- MẠNG VỆ TINH QUỸ ĐẠO THẤP}
+\end{center}}
+
+\vspace{3.6cm}
+\begin{center}
+{\sffamily\color{owgray}\Large ĐỀ TÀI 9}\\[10pt]
+{\sffamily\bfseries\color{owblue}\fontsize{26}{32}\selectfont GIẢI PHÁP KỸ THUẬT\\[4pt] CỦA HỆ THỐNG ONEWEB}\\[16pt]
+\begin{minipage}{0.82\textwidth}\centering\large
+Vệ tinh và thông số triển khai -- Giao tiếp giữa vệ tinh -- Giao tiếp vệ tinh/mặt đất và tác động của chuyển động
+-- Thiết bị thu phát mặt đất -- Hạn chế, vấn đề tồn tại và đánh giá chất lượng
+\end{minipage}
+\end{center}
+
+\vspace{2.2cm}
+\begin{flushleft}
+\begin{tabular}{@{}ll@{}}
+\textbf{Học phần:} & \rule{6cm}{0.4pt}\\[6pt]
+\textbf{Giảng viên hướng dẫn:} & \rule{6cm}{0.4pt}\\[6pt]
+\textbf{Nhóm thực hiện:} & \rule{6cm}{0.4pt}\\[6pt]
+\textbf{Thành viên:} & \rule{6cm}{0.4pt}\\[6pt]
+ & \rule{6cm}{0.4pt}\\[6pt]
+\end{tabular}
+\end{flushleft}
+
+\vfill
+\begin{center}
+{\sffamily\color{owgray} Hà Nội, tháng 11 năm 2026\\
+\small Số liệu trong báo cáo được cập nhật đến ngày 19/11/2026}
+\end{center}
+\end{titlepage}
+
+%% ============================================================================
+\pagenumbering{roman}
+\tableofcontents
+\listoffigures
+\listoftables
+
+%% ----------------------------------------------------------------------------
+\chapter*{Danh mục từ viết tắt}
+\addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
+\markboth{Danh mục từ viết tắt}{}
+\begin{longtable}{@{}p{2.3cm}p{6.2cm}p{6.2cm}@{}}
+\toprule
+\textbf{Viết tắt} & \textbf{Tiếng Anh} & \textbf{Tiếng Việt}\\
+\midrule
+\endhead
+ADR & Active Debris Removal & Thu dọn rác vũ trụ chủ động\\
+APN & Access Point Name & Tên điểm truy nhập (định danh mạng dữ liệu)\\
+CGNAT & Carrier-Grade NAT & Biên dịch địa chỉ cấp nhà mạng\\
+DVB-S2X & Digital Video Broadcasting -- Satellite, 2nd gen. extensions & Chuẩn điều chế/mã hoá vệ tinh thế hệ 2 mở rộng\\
+EIRP & Equivalent Isotropic Radiated Power & Công suất bức xạ đẳng hướng tương đương\\
+EPFD & Equivalent Power Flux Density & Mật độ thông lượng công suất tương đương\\
+ESA & Electronically Steered Antenna & Ăng-ten quét búp sóng điện tử\\
+FCC & Federal Communications Commission & Uỷ ban Truyền thông Liên bang Hoa Kỳ\\
+FSPL & Free-Space Path Loss & Suy hao không gian tự do\\
+GEO/GSO & Geostationary (Earth) Orbit & Quỹ đạo địa tĩnh\\
+G/T & Gain-to-noise-temperature ratio & Hệ số phẩm chất máy thu\\
+ISL & Inter-Satellite Link & Liên kết giữa các vệ tinh\\
+ITU & International Telecommunication Union & Liên minh Viễn thông Quốc tế\\
+LEO & Low Earth Orbit & Quỹ đạo thấp\\
+LHCP/RHCP & Left/Right-Hand Circular Polarization & Phân cực tròn trái/phải\\
+MEO & Medium Earth Orbit & Quỹ đạo trung bình\\
+NGSO & Non-Geostationary Satellite Orbit & Hệ vệ tinh phi địa tĩnh\\
+NOC/SOC & Network/Satellite Operations Centre & Trung tâm điều hành mạng/vệ tinh\\
+NTN & Non-Terrestrial Network & Mạng phi mặt đất (3GPP)\\
+PoP & Point of Presence & Điểm hiện diện (điểm kết nối Internet)\\
+RAAN & Right Ascension of the Ascending Node & Xích kinh điểm nút lên\\
+RTT & Round-Trip Time & Thời gian khứ hồi\\
+SLA & Service Level Agreement & Cam kết chất lượng dịch vụ\\
+SNP & Satellite Network Portal & Cổng mạng vệ tinh (trạm cổng/gateway của OneWeb)\\
+TT\&C & Telemetry, Tracking and Command & Đo xa, bám và điều khiển\\
+UT & User Terminal & Thiết bị đầu cuối người dùng\\
+\bottomrule
+\end{longtable}
+
+%% ============================================================================
+\chapter*{Lời mở đầu}
+\addcontentsline{toc}{chapter}{Lời mở đầu}
+\markboth{Lời mở đầu}{}
+\pagenumbering{arabic}
+
+Trong khoảng mười năm trở lại đây, Internet vệ tinh đã chuyển từ mô hình ``một vài vệ tinh địa tĩnh rất lớn'' sang
+mô hình ``hàng trăm đến hàng nghìn vệ tinh nhỏ bay ở quỹ đạo thấp'' (LEO). OneWeb -- nay là bộ phận LEO của tập đoàn
+Eutelsat -- là một trong hai chòm vệ tinh băng rộng LEO đầu tiên đạt vùng phủ toàn cầu. Hệ thống này đặc biệt đáng
+học vì nó chọn một lời giải kỹ thuật rất ``tối giản'': vệ tinh nhỏ khoảng 150\,kg, tải trọng trong suốt
+\eng{bent-pipe}, búp sóng cố định, \emph{không có liên kết giữa vệ tinh}, quỹ đạo gần cực ở độ cao 1200\,km.
+Mỗi lựa chọn đó kéo theo một chuỗi hệ quả về trạm mặt đất, chuyển giao, nhiễu với vệ tinh địa tĩnh, chất lượng dịch vụ và
+khả năng mở rộng.
+
+Báo cáo này trình bày giải pháp kỹ thuật của OneWeb theo đúng năm nội dung của đề tài:
+\begin{enumerate}[label=\arabic*.]
+  \item Vệ tinh sử dụng và các thông số triển khai: tần số, độ cao, chuyển động, năng lượng, khả năng vận hành,
+        thời gian duy trì và mô hình triển khai (Chương~\ref{ch:vetinh}).
+  \item Giao tiếp giữa các vệ tinh (Chương~\ref{ch:isl}).
+  \item Giao tiếp vệ tinh -- mặt đất và các vấn đề phát sinh khi vệ tinh chuyển động (Chương~\ref{ch:matdat}).
+  \item Thiết bị thu phát mặt đất (Chương~\ref{ch:thietbi}).
+  \item Các hạn chế, vấn đề tồn tại và đánh giá chất lượng (Chương~\ref{ch:danhgia}).
+\end{enumerate}
+Chương~\ref{ch:tongquan} giới thiệu bối cảnh, lịch sử và kiến trúc tổng thể để người đọc có ``bản đồ'' trước khi đi vào
+chi tiết; Chương~\ref{ch:ketluan} tổng kết và nêu hướng phát triển (thế hệ thay thế, Gen~1.5 và IRIS\textsuperscript{2}).
+
+\paragraph{Cách đọc tài liệu.} Tài liệu được viết để dùng cho cả hai mục đích:
+\begin{itemize}
+  \item \textbf{Học tập:} mỗi khái niệm đều được giải thích từ nguyên lý, có công thức và ví dụ tính toán bằng số
+        (hộp màu xanh lá). Các ý cốt lõi cần nhớ được đóng khung trong hộp \emph{Ghi nhớ} (màu xanh dương).
+  \item \textbf{Thuyết trình:} cuối mỗi chương có hộp \emph{Gợi ý khi thuyết trình} (màu cam) tóm tắt thông điệp chính
+        và cách dẫn dắt; Phụ lục~\ref{app:hoidap} tổng hợp các câu hỏi thường gặp kèm gợi ý trả lời.
+\end{itemize}
+
+\begin{canhbao}[Về độ tin cậy của số liệu]
+OneWeb là hệ thống thương mại hướng tới doanh nghiệp và chính phủ, nhiều thông số chi tiết không được công bố.
+Báo cáo phân biệt rõ ba loại số liệu: (i) \emph{số liệu công bố} của nhà khai thác, nhà sản xuất hoặc hồ sơ cấp phép
+FCC/ITU; (ii) \emph{số liệu đo đạc} từ các nghiên cứu độc lập; (iii) \emph{số liệu tính toán/ước lượng} do nhóm tự
+tính từ các nguyên lý cơ học quỹ đạo và quỹ đường truyền -- loại này luôn được ghi rõ là ước lượng.
+\end{canhbao}
+
+%% ============================================================================
+\chapter{Tổng quan về hệ thống OneWeb}\label{ch:tongquan}
+%% ============================================================================
+
+\section{Bối cảnh: vì sao cần chòm vệ tinh quỹ đạo thấp?}
+
+Một vệ tinh địa tĩnh (GEO) ở độ cao 35\,786\,km đứng yên so với mặt đất, nên một ăng-ten cố định là đủ và chỉ cần
+ba vệ tinh là phủ gần hết Trái Đất (trừ vùng cực). Đổi lại, tín hiệu phải đi một quãng rất dài. Với một kết nối
+Internet qua GEO, gói tin đi \emph{bốn} chặng (người dùng $\to$ vệ tinh $\to$ trạm cổng, rồi chiều ngược lại), nên
+thời gian khứ hồi tối thiểu chỉ riêng phần truyền sóng là
+\begin{equation}
+  \text{RTT}_{\text{GEO,min}} = \frac{4 \times 35\,786\ \text{km}}{c} \approx \frac{143\,144}{299\,792}\ \text{s} \approx 477\ \text{ms}.
+\end{equation}
+Con số này chưa tính xử lý, xếp hàng và đoạn mạng mặt đất; trên thực tế RTT qua GEO thường vượt 550--600\,ms. Độ trễ
+như vậy chấp nhận được cho truyền hình, nhưng gây khó chịu cho hội nghị truyền hình, game trực tuyến, giao dịch thời
+gian thực và làm giảm hiệu năng TCP.
+
+Đưa vệ tinh xuống độ cao 1200\,km (OneWeb) làm quãng đường giảm khoảng 30 lần: RTT phần không gian chỉ còn cỡ
+16--28\,ms (tính chi tiết ở Mục~\ref{sec:dotre}). Cái giá phải trả là:
+\begin{itemize}
+  \item mỗi vệ tinh chỉ ``nhìn thấy'' một vùng nhỏ và bay qua đầu người dùng trong vài phút, nên cần \textbf{hàng trăm vệ tinh}
+        để phủ liên tục;
+  \item người dùng và trạm cổng phải \textbf{bám theo} vệ tinh và \textbf{chuyển giao} liên tục sang vệ tinh khác;
+  \item tín hiệu chịu \textbf{dịch Doppler} lớn, khoảng cách và suy hao thay đổi theo thời gian;
+  \item vệ tinh LEO dùng chung băng Ku/Ka với hàng trăm vệ tinh GEO nên phải có cơ chế \textbf{tránh nhiễu} cho GEO.
+\end{itemize}
+Toàn bộ giải pháp kỹ thuật của OneWeb có thể hiểu là cách hệ thống trả lời bốn bài toán trên với chi phí thấp nhất.
+
+\section{Lịch sử hình thành và phát triển}
+
+OneWeb được Greg Wyler thành lập năm 2012 (ban đầu mang tên WorldVu Satellites) với mục tiêu ``kết nối mọi người, mọi
+nơi''. Hành trình của hệ thống trải qua nhiều biến cố hiếm thấy trong ngành vệ tinh: phá sản giữa chừng, đổi chủ sở hữu,
+mất nhà cung cấp dịch vụ phóng do xung đột Nga -- Ukraine, rồi sáp nhập vào Eutelsat. Hình~\ref{fig:timeline} tóm tắt các mốc
+chính.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  moc/.style={circle,fill=owblue,inner sep=2.2pt},
+  mocdo/.style={circle,fill=owred,inner sep=2.2pt},
+  mocx/.style={circle,fill=owgreen,inner sep=2.2pt},
+  txt/.style={font=\footnotesize\sffamily,align=left,text width=8.6cm},
+  nam/.style={font=\footnotesize\sffamily\bfseries,color=owblue,anchor=east}
+]
+\draw[very thick,owblue!50] (0,0.3) -- (0,-17.1);
+\foreach \y/\n/\t/\s in {
+  0/2012/{Thành lập WorldVu Satellites (Greg Wyler), sau đổi tên OneWeb.}/moc,
+  -1.3/2015/{Công bố kế hoạch $\sim$648 vệ tinh; liên doanh sản xuất với Airbus (OneWeb Satellites).}/moc,
+  -2.6/2016/{Nộp hồ sơ FCC/ITU: 720 vệ tinh, 18 mặt phẳng, 1200\,km, 87{,}9\textdegree.}/moc,
+  -3.9/{02/2019}/{Phóng 6 vệ tinh đầu tiên bằng Soyuz từ Kourou (Guiana thuộc Pháp).}/moc,
+  -5.2/{03/2020}/{Nộp đơn phá sản (Chapter~11) sau khi đã có 74 vệ tinh trên quỹ đạo.}/mocdo,
+  -6.5/{11/2020}/{Chính phủ Anh và Bharti Global mua lại; phóng tiếp từ 12/2020.}/moc,
+  -7.8/{03/2022}/{Dừng phóng từ Baikonur; 36 vệ tinh bị giữ lại tại Nga, không thu hồi được.}/mocdo,
+  -9.1/{10/2022--03/2023}/{Chuyển sang SpaceX Falcon~9 và ISRO LVM3; 26/3/2023 đạt 618 vệ tinh -- đủ phủ toàn cầu.}/mocx,
+  -10.4/{05/2023}/{Lần phóng 19: 16 vệ tinh, trong đó có JoeySat thử nghiệm tải trọng số, beam hopping.}/moc,
+  -11.7/{09/2023}/{Hoàn tất sáp nhập với Eutelsat: thành Eutelsat OneWeb.}/moc,
+  -13.0/{10/2024}/{Lần phóng 20: 20 vệ tinh dự phòng -- lần phóng cuối cùng của Gen~1.}/moc,
+  -14.3/{12/2024--01/2026}/{Đặt Airbus 100 + 340 = 440 vệ tinh thay thế Gen~1.}/mocx,
+  -15.6/{09/2026}/{Đặt thêm 229 vệ tinh ``Gen 1.5'' (tổng 669); mục tiêu $\sim$1300 vệ tinh hoạt động năm 2030.}/mocx,
+  -16.9/{11/2026}/{Chuẩn bị lần phóng 21 (32 vệ tinh làm mới, Falcon~9, Vandenberg).}/mocx}
+{
+  \node[\s] at (0,\y) {};
+  \node[nam] at (-0.25,\y) {\n};
+  \node[txt,anchor=west] at (0.3,\y) {\t};
+}
+\node[font=\scriptsize\sffamily,align=left,draw=owgray,rounded corners,fill=white] at (-4.6,-1.0)
+  {\textcolor{owblue}{$\bullet$} mốc thường\\ \textcolor{owred}{$\bullet$} biến cố\\ \textcolor{owgreen}{$\bullet$} mốc triển khai lớn};
+\end{tikzpicture}
+\caption{Các mốc chính trong lịch sử OneWeb (2012--2026).}
+\label{fig:timeline}
+\end{figure}
+
+Một vài điểm đáng chú ý về mặt kỹ thuật -- lịch sử:
+\begin{itemize}
+  \item Kế hoạch ban đầu (hồ sơ FCC 2016) là 720 vệ tinh trên 18 mặt phẳng, mỗi mặt phẳng 40 vệ tinh. Năm 2020 OneWeb
+        xin sửa đổi thành \textbf{12 mặt phẳng $\times$ 49 vệ tinh = 588 vệ tinh} ở góc nghiêng 87{,}9\textdegree{},
+        cộng một nhóm nhỏ ở góc nghiêng 55\textdegree{} (tổng 716) \cite{fcc2020}. Nhóm 55\textdegree{} đến nay chưa được
+        triển khai.
+  \item Lần phóng thứ 18 (26/3/2023, tên lửa LVM3 của Ấn Độ) đưa tổng số vệ tinh lên 618, vượt ngưỡng 588 vệ tinh cần
+        thiết để phủ toàn cầu \cite{sfn2023,isro2023}.
+  \item Hai lần phóng bổ sung năm 2023 (16 vệ tinh) và 2024 (20 vệ tinh) đóng vai trò dự phòng quỹ đạo; lần phóng 20 vào
+        tháng 10/2024 là lần cuối cùng cho thế hệ 1 \cite{spacenews2024}.
+\end{itemize}
+
+\section{Kiến trúc tổng thể của hệ thống}\label{sec:kientruc}
+
+Giống mọi hệ thống thông tin vệ tinh, OneWeb gồm ba phân đoạn (Hình~\ref{fig:kientruc}):
+
+\begin{enumerate}
+  \item \textbf{Phân đoạn không gian} \eng{space segment}: khoảng 650 vệ tinh Gen~1 trên 12 mặt phẳng quỹ đạo gần cực ở độ
+        cao 1200\,km. Mỗi vệ tinh có 16 búp sóng người dùng băng Ku và 2 ăng-ten cổng băng Ka điều hướng được.
+  \item \textbf{Phân đoạn mặt đất} \eng{ground segment}: các trạm cổng \textbf{SNP} \eng{Satellite Network Portal},
+        mỗi trạm có nhiều ăng-ten bám vệ tinh băng Ka; các \textbf{PoP} kết nối ra Internet; trạm đo xa -- điều khiển (TT\&C);
+        trung tâm điều hành vệ tinh và mạng (SOC/NOC).
+  \item \textbf{Phân đoạn người dùng} \eng{user segment}: thiết bị đầu cuối (UT) băng Ku cho các thị trường cố định,
+        di động mặt đất, hàng hải và hàng không.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95,every node/.style={transform shape}]
+  % mặt đất
+  \fill[green!12] (-7.6,-0.4) rectangle (7.9,-3.6);
+  \draw[thick,owgreen!60!black] (-7.6,-0.4) -- (7.9,-0.4);
+  \node[font=\footnotesize\sffamily,color=owgreen!50!black,anchor=west] at (-7.5,-3.35) {Phân đoạn người dùng};
+  \node[font=\footnotesize\sffamily,color=owgreen!50!black,anchor=east] at (7.8,-3.35) {Phân đoạn mặt đất};
+  % vệ tinh
+  \foreach \x/\n in {-4/A,0.8/B}{
+    \begin{scope}[shift={(\x,3.6)}]
+      \fill[owblue] (-0.35,-0.25) rectangle (0.35,0.25);
+      \fill[owblue!40] (-1.25,-0.15) rectangle (-0.4,0.15);
+      \fill[owblue!40] (0.4,-0.15) rectangle (1.25,0.15);
+      \draw[owblue!60] (-1.25,-0.15) grid[step=0.2125] (-0.4,0.15);
+      \draw[owblue!60] (0.4,-0.15) grid[step=0.2125] (1.25,0.15);
+      \node[font=\scriptsize\sffamily,above=3pt] at (0,0.25) {Vệ tinh \n};
+    \end{scope}
+  }
+  \draw[owgray,dashed,-{Stealth}] (-2.6,4.45) to[bend left=10] node[above,font=\scriptsize\sffamily]{chuyển động $\approx$7{,}26 km/s} (-0.6,4.45);
+  \node[font=\scriptsize\sffamily,color=owred,align=center] at (-1.6,3.55) {Không có\\liên kết ISL};
+  % UT
+  \node[khoixanh,minimum width=1.9cm] (ut1) at (-6.1,-1.3) {UT cố định\\(ăng-ten kép)};
+  \node[khoixanh,minimum width=1.9cm] (ut2) at (-3.6,-1.3) {UT hàng hải};
+  \node[khoixanh,minimum width=1.9cm] (ut3) at (-1.1,-1.3) {UT di động\\(phẳng ESA)};
+  % SNP
+  \node[khoi,minimum width=2.1cm] (snp) at (2.3,-1.3) {SNP\\(trạm cổng Ka)};
+  \node[khoi,minimum width=1.6cm] (pop) at (5.0,-1.3) {PoP / lõi\\mạng};
+  \node[khoicam,minimum width=1.4cm] (inet) at (7.0,-1.3) {Internet\\đối tác};
+  \node[khoi,minimum width=2.2cm] (soc) at (4.7,-2.5) {SOC/NOC + TT\&C};
+  % liên kết
+  \draw[kuband,very thick,{Stealth}-{Stealth}] (ut1.north) -- node[left,font=\scriptsize\sffamily,pos=0.55]{Ku} (-4.1,3.3);
+  \draw[kuband,very thick,{Stealth}-{Stealth}] (ut2.north) -- (-3.9,3.3);
+  \draw[kuband,very thick,{Stealth}-{Stealth}] (ut3.north) -- node[right,font=\scriptsize\sffamily,pos=0.35]{Ku} (0.6,3.3);
+  \draw[kaband,very thick,{Stealth}-{Stealth}] (snp.north) -- node[right,font=\scriptsize\sffamily,pos=0.4]{Ka (feeder)} (1.0,3.3);
+  \draw[kaband,very thick,{Stealth}-{Stealth},dashed] (snp.north west) -- (-3.6,3.3);
+  \draw[thick,owdark] (snp) -- (pop);
+  \draw[thick,owdark] (pop) -- (inet);
+  \draw[thick,owdark] (snp.south) |- (soc.west);
+  % chú giải
+  \node[font=\scriptsize\sffamily,align=left,draw=owgray,fill=white,rounded corners] at (5.9,3.4)
+   {\textcolor{kuband}{\rule{0.5cm}{2pt}} liên kết người dùng Ku\\[1pt]
+    \textcolor{kaband}{\rule{0.5cm}{2pt}} liên kết cổng (feeder) Ka\\[1pt]
+    \textcolor{owdark}{\rule{0.5cm}{2pt}} mạng mặt đất};
+  \node[font=\footnotesize\sffamily\bfseries,color=owblue,anchor=west] at (-7.6,4.75) {Phân đoạn không gian};
+\end{tikzpicture}
+\caption{Kiến trúc ba phân đoạn của OneWeb Gen~1. Mỗi vệ tinh là một ``ống dẫn'' trong suốt nối UT với một SNP
+cùng nằm trong vùng nhìn thấy của chính vệ tinh đó.}
+\label{fig:kientruc}
+\end{figure}
+
+Điểm cốt lõi của kiến trúc Gen~1 là \textbf{một chặng vô tuyến duy nhất qua không gian} \eng{single-hop bent-pipe}:
+lưu lượng từ UT đi lên một vệ tinh, được vệ tinh khuếch đại và đổi tần từ Ku sang Ka rồi phát thẳng xuống một SNP
+\emph{mà vệ tinh đó đang nhìn thấy}. Vì không có ISL, vệ tinh không thể chuyển gói tin sang vệ tinh khác. Từ SNP, lưu lượng
+đi trên cáp quang mặt đất tới PoP ``nhà'' của khách hàng rồi ra Internet. Hệ quả của lựa chọn này được phân tích ở
+Chương~\ref{ch:isl} và \ref{ch:danhgia}.
+
+\section{Mô hình kinh doanh và thị trường mục tiêu}
+
+Khác với dịch vụ bán lẻ trực tiếp cho hộ gia đình, OneWeb theo mô hình \textbf{bán buôn} \eng{wholesale}: dung lượng được
+bán qua các đối tác phân phối (nhà mạng viễn thông, nhà tích hợp dịch vụ hàng hải/hàng không, nhà thầu chính phủ). Các
+phân khúc chính gồm:
+\begin{itemize}
+  \item \textbf{Doanh nghiệp và truyền dẫn di động} \eng{cellular backhaul}: kéo trạm 4G/5G tới vùng sâu, vùng xa, hải đảo.
+  \item \textbf{Hàng hải}: tàu buôn, tàu khách, giàn khoan.
+  \item \textbf{Hàng không}: Internet trên máy bay (các đối tác như SES, Panasonic Avionics, Hughes, Gogo \cite{rgn2026}).
+  \item \textbf{Chính phủ và quốc phòng}: liên lạc an toàn, độc lập với hạ tầng mặt đất.
+\end{itemize}
+Mô hình này lý giải nhiều lựa chọn kỹ thuật: thiết bị đầu cuối cấp chuyên nghiệp (giá cao, lắp đặt chuyên nghiệp),
+SLA rõ ràng, và đặc biệt là việc đặt SNP/PoP tại từng quốc gia để đáp ứng yêu cầu pháp lý về ``điểm hạ cánh'' của lưu lượng.
+
+\section{Bảng tóm tắt thông số chính}
+
+\begin{table}[htbp]
+\centering
+\caption{Thông số tổng quát của OneWeb thế hệ 1 (Gen~1).}
+\label{tab:tomtat}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}X@{}}
+\toprule
+\textbf{Hạng mục} & \textbf{Giá trị (nguồn)}\\
+\midrule
+Số vệ tinh danh định & 588 hoạt động (12 mặt phẳng $\times$ 49) + dự phòng; tổng đã phóng $\approx$ 654--656 \cite{fcc2020,keeptrack}\\
+Độ cao quỹ đạo & $\approx$ 1200\,km, quỹ đạo tròn\\
+Góc nghiêng quỹ đạo & 87{,}9\textdegree{} (gần cực)\\
+Chu kỳ quỹ đạo & $\approx$ 109\,phút ($\approx$ 13 vòng/ngày) -- tính ở Mục~\ref{sec:quydao}\\
+Vận tốc quỹ đạo & $\approx$ 7{,}26\,km/s ($\approx$ 26\,100\,km/h)\\
+Khối lượng vệ tinh & $\approx$ 147--150\,kg \cite{keeptrack,eoportal}\\
+Nền tảng (bus) & Arrow (Airbus / OneWeb Satellites)\\
+Đẩy & Điện -- động cơ Hall dùng xenon\\
+Tuổi thọ thiết kế & $\approx$ 5 năm (danh định); một số nguồn ghi 7+ năm\\
+Liên kết người dùng & Ku: xuống 10{,}7--12{,}7\,GHz; lên 12{,}75--13{,}25 và 14{,}0--14{,}5\,GHz\\
+Liên kết cổng (feeder) & Ka: xuống 17{,}8--20{,}2\,GHz; lên 27{,}5--30{,}0\,GHz\\
+Búp sóng & 16 búp Ku cố định, hình elip dẹt; 2 ăng-ten Ka điều hướng cơ khí\\
+Kiểu tải trọng & Trong suốt (bent-pipe), không có ISL\\
+Trạm cổng (SNP) & $\approx$ 40 SNP (05/2025), mỗi trạm cỡ 8--27 ăng-ten \cite{uvic2025}\\
+Độ trễ quảng cáo & $<70$\,ms; tốc độ UT đến $\approx$195/32\,Mbps (tải xuống/tải lên)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{thuyettrinh}
+Mở đầu bằng một câu hỏi: \emph{``Tại sao phải dùng hàng trăm vệ tinh nhỏ thay vì vài vệ tinh địa tĩnh lớn?''} rồi đưa
+ra con số 477\,ms (GEO) so với cỡ 20--30\,ms (LEO 1200\,km). Sau đó chiếu Hình~\ref{fig:kientruc} và nhấn mạnh một câu:
+\emph{``OneWeb Gen~1 là một mạng hình sao: mỗi vệ tinh chỉ là chiếc gương nối người dùng với một trạm cổng đang nhìn thấy
+nó.''} Câu này là chìa khoá để giải thích hầu hết các ưu, nhược điểm ở phần sau.
+\end{thuyettrinh}
+
+%% ============================================================================
+\chapter{Vệ tinh và các thông số triển khai}\label{ch:vetinh}
+%% ============================================================================
+
+\section{Vệ tinh OneWeb thế hệ 1}
+
+\subsection{Nền tảng Arrow và triết lý thiết kế}
+
+Vệ tinh OneWeb Gen~1 được sản xuất bởi \textbf{OneWeb Satellites} -- liên doanh giữa OneWeb và Airbus Defence and Space --
+trên nền tảng \textbf{Arrow}. Triết lý thiết kế là \emph{sản xuất hàng loạt như ô tô}: dùng linh kiện thương mại
+\eng{COTS}, dây chuyền tự động hoá, kiểm thử theo lô, chấp nhận độ dư thừa thấp hơn vệ tinh truyền thống và bù lại bằng
+số lượng vệ tinh dự phòng. Tài liệu giới thiệu nền Arrow của Airbus nêu năng lực sản xuất có thể lên tới khoảng 15 vệ tinh
+mỗi tuần \cite{arrow}. Thay vì một vệ tinh GEO nặng 3--6 tấn với tuổi thọ 15 năm, OneWeb dùng các vệ tinh nặng khoảng
+150\,kg, tuổi thọ vài năm, và thay thế theo chu kỳ.
+
+\begin{table}[htbp]
+\centering
+\caption{Đặc tính vật lý của vệ tinh OneWeb Gen~1 (nền Arrow).}
+\label{tab:vetinh}
+\small
+\begin{tabularx}{\textwidth}{@{}p{4.3cm}X@{}}
+\toprule
+\textbf{Đặc tính} & \textbf{Giá trị}\\
+\midrule
+Khối lượng phóng & $\approx$ 147--150\,kg (khối lượng khô $\approx$ 140\,kg) \cite{keeptrack}\\
+Kích thước & thân dài $\approx$ 1{,}3\,m, đường kính $\approx$ 1\,m; sải cánh pin mặt trời $\approx$ 5\,m\\
+Thể tích lúc phóng & cỡ 0{,}95 $\times$ 0{,}8 $\times$ 0{,}8\,m$^3$ (theo hồ sơ phân tích \cite{delportillo2019})\\
+Nguồn điện & 2 cánh pin mặt trời + ắc-quy Li-ion\\
+Đẩy & Động cơ hiệu ứng Hall dùng xenon (các loại SPT-50 hoặc BHT-350)\\
+Ổn định tư thế & 3 trục\\
+Tải trọng thông tin & 2 ăng-ten Ku (tạo 16 búp người dùng) + 2 ăng-ten Ka điều hướng (cổng)\\
+Đo xa -- điều khiển & 2 ăng-ten TT\&C đa hướng \cite{airporttech}\\
+Phụ kiện bền vững & Tấm gắn từ tính \eng{docking plate} cho nhiệm vụ thu dọn rác vũ trụ \cite{astroscale}\\
+Tuổi thọ thiết kế & $\approx$ 5 năm ở LEO (một số nguồn: 7+ năm)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Sơ đồ khối của vệ tinh}
+
+Hình~\ref{fig:khoivetinh} trình bày sơ đồ khối chức năng. Có thể chia vệ tinh thành hai phần: \emph{nền tảng} (bus) lo
+``sự sống'' của vệ tinh (năng lượng, tư thế, quỹ đạo, nhiệt, chỉ huy) và \emph{tải trọng} (payload) làm nhiệm vụ thông tin.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=0.45cm and 0.5cm,scale=0.95,every node/.style={transform shape}]
+  % Payload
+  \node[khoi,minimum width=2.6cm] (kuant) {Ăng-ten Ku\\16 búp cố định};
+  \node[khoi,below=of kuant,minimum width=2.6cm] (lna) {Bộ thu Ku (LNA)\\12{,}75--14{,}5 GHz};
+  \node[khoicam,right=0.7cm of lna,minimum width=2.8cm] (conv) {Đổi tần + lọc kênh\\(trong suốt,\\không giải điều chế)};
+  \node[khoi,right=0.7cm of conv,minimum width=2.6cm] (hpa) {Khuếch đại công suất\\Ka 17{,}8--20{,}2 GHz};
+  \node[khoi,above=of hpa,minimum width=2.6cm] (kaant) {2 ăng-ten Ka\\điều hướng (gimbal)};
+  \node[font=\scriptsize\sffamily,below=0.15cm of conv,text width=3.5cm,align=center,color=owgray]
+       {Chiều xuôi (forward) đi ngược lại: Ka lên $\to$ Ku xuống};
+  \begin{scope}[on background layer]
+    \node[draw=owblue,dashed,rounded corners,fit=(kuant)(lna)(conv)(hpa)(kaant),inner sep=8pt,
+          label={[font=\small\sffamily\bfseries,color=owblue]above:TẢI TRỌNG THÔNG TIN (bent-pipe)}] (pl) {};
+  \end{scope}
+  \draw[muiten] (kuant) -- (lna);
+  \draw[muiten] (lna) -- (conv);
+  \draw[muiten] (conv) -- (hpa);
+  \draw[muiten] (hpa) -- (kaant);
+  % Bus
+  \node[khoixanh,below=2.2cm of lna,minimum width=2.6cm] (eps) {Năng lượng\\pin MT + Li-ion};
+  \node[khoixanh,right=0.6cm of eps,minimum width=2.3cm] (adcs) {Điều khiển\\tư thế (ADCS)};
+  \node[khoixanh,right=0.6cm of adcs,minimum width=2.3cm] (prop) {Đẩy điện\\Hall + xenon};
+  \node[khoixanh,right=0.6cm of prop,minimum width=2.3cm] (cdh) {Máy tính\\chỉ huy (C\&DH)};
+  \node[khoixanh,below=0.5cm of adcs,minimum width=2.3cm] (therm) {Quản lý nhiệt};
+  \node[khoixanh,below=0.5cm of cdh,minimum width=2.3cm] (ttc) {TT\&C\\(ăng-ten đa hướng)};
+  \node[khoixanh,below=0.5cm of prop,minimum width=2.3cm] (dock) {Tấm docking\\(cho ADR)};
+  \begin{scope}[on background layer]
+    \node[draw=owgreen,dashed,rounded corners,fit=(eps)(adcs)(prop)(cdh)(therm)(ttc)(dock),inner sep=8pt,
+          label={[font=\small\sffamily\bfseries,color=owgreen]below:NỀN TẢNG (BUS) ARROW}] (bus) {};
+  \end{scope}
+  \draw[muiten,owgreen,dashed] (eps.north) -- node[left,font=\scriptsize\sffamily]{cấp nguồn} (lna.south);
+  \draw[muiten,owgreen,dashed] (cdh.north) -- node[right,font=\scriptsize\sffamily]{cấu hình, giám sát} (hpa.south);
+\end{tikzpicture}
+\caption{Sơ đồ khối chức năng vệ tinh OneWeb Gen~1: tải trọng trong suốt (trên) và nền tảng Arrow (dưới).}
+\label{fig:khoivetinh}
+\end{figure}
+
+\paragraph{Tải trọng trong suốt (bent-pipe) là gì?} Tín hiệu từ người dùng (băng Ku) được vệ tinh thu, khuếch đại tạp âm
+thấp, lọc theo kênh, \emph{đổi tần} lên băng Ka rồi khuếch đại công suất và phát xuống SNP -- \emph{không} giải điều chế,
+không giải mã, không định tuyến gói. Mọi xử lý số (điều chế, mã hoá, lập lịch, định tuyến IP) nằm ở SNP và UT. Theo phân
+tích của del Portillo và cộng sự dựa trên hồ sơ cấp phép, mỗi kênh đường xuống của búp người dùng được ánh xạ cố định tới
+một kênh đường lên cổng băng Ka \cite{delportillo2019}.
+
+\paragraph{Ưu điểm} của bent-pipe: vệ tinh đơn giản, nhẹ, rẻ, tiêu thụ ít năng lượng, ít rủi ro phần mềm trên quỹ đạo,
+và \emph{nâng cấp được dịch vụ} bằng cách thay modem ở mặt đất (ví dụ chuẩn điều chế mới) mà không cần thay vệ tinh.
+\paragraph{Nhược điểm:} không thể chuyển tiếp giữa các vệ tinh; mọi lưu lượng phải ``hạ cánh'' ngay tại SNP trong vùng nhìn
+thấy; tài nguyên vô tuyến kém linh hoạt (búp cố định, ánh xạ kênh cố định).
+
+\subsection{Ăng-ten và cấu trúc búp sóng}\label{sec:bupsong}
+
+Mỗi vệ tinh tạo \textbf{16 búp sóng người dùng giống nhau, cố định (không điều hướng), hình elip rất dẹt}
+\cite{delportillo2019,uvic2025}. Các búp xếp chồng nhau theo phương chuyển động của vệ tinh, tạo thành vết phủ hình
+chữ nhật gần đúng. Theo đo đạc/tài liệu tổng hợp của nhóm nghiên cứu Đại học Victoria, mỗi búp có kích thước cỡ
+$1600\,\text{km} \times 65\,\text{km}$ \cite{uvic2025}: dài theo phương ngang vết bay \eng{cross-track} và rất hẹp theo
+phương dọc vết bay \eng{along-track}. Hình~\ref{fig:bupsong} minh hoạ.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1]
+  % footprint: 1600 km (x) x 1040 km (y); 1cm = 200 km
+  \def\W{8} \def\H{5.2}
+  \foreach \i in {0,...,15}{
+    \pgfmathsetmacro{\yy}{\i*\H/16}
+    \pgfmathtruncatemacro{\ch}{mod(\i,8)+1}
+    \pgfmathtruncatemacro{\shade}{12+\ch*8}
+    \fill[kuband!\shade] (0,\yy) rectangle (\W,\yy+\H/16);
+    \draw[white,line width=0.6pt] (0,\yy) -- (\W,\yy);
+    \node[font=\tiny\sffamily,anchor=west] at (0.08,\yy+\H/32) {Búp \the\numexpr\i+1\relax\ (kênh \ch)};
+  }
+  \draw[owblue,thick] (0,0) rectangle (\W,\H);
+  % kích thước
+  \draw[decorate,decoration={brace,amplitude=6pt,mirror}] (0,-0.15) -- node[below=7pt,font=\footnotesize\sffamily]{$\approx$ 1600 km (ngang vết bay)} (\W,-0.15);
+  \draw[decorate,decoration={brace,amplitude=6pt}] (\W+0.15,\H) -- node[right=8pt,font=\footnotesize\sffamily,align=left]{$\approx$ 16 $\times$ 65 km\\$\approx$ 1040 km\\(dọc vết bay)} (\W+0.15,0);
+  % vệ tinh + hướng bay
+  \node[draw=owblue,fill=owblue,minimum size=5pt,inner sep=0pt] (s) at (\W/2,\H/2) {};
+  \node[font=\scriptsize\sffamily,anchor=west,fill=white,inner sep=1pt] at (\W/2+0.12,\H/2-0.05) {điểm dưới vệ tinh};
+  \draw[owred,very thick,-{Stealth[length=3mm]}] (-0.45,0.4) -- (-0.45,\H-0.4) node[midway,sloped,above,font=\footnotesize\sffamily]{hướng bay của vệ tinh};
+  % người dùng đứng yên, búp lướt qua
+  \node[circle,fill=owgreen,inner sep=2pt,label={[font=\scriptsize\sffamily,fill=white,inner sep=1pt]right:UT}] (ut) at (5.9,4.1) {};
+  \draw[owgreen,thick,-{Stealth}] (6.6,4.6) -- (6.6,2.0) node[midway,right,font=\scriptsize\sffamily,align=left,fill=white,inner sep=1pt]{các búp lần lượt\\quét qua UT};
+\end{tikzpicture}
+\caption{Cấu trúc 16 búp sóng Ku cố định của một vệ tinh (minh hoạ theo tỉ lệ $1\,\text{cm} \approx 200\,\text{km}$).
+Tám kênh 250\,MHz được dùng lặp lại hai lần (búp $k$ và $k+8$ cùng kênh) -- đây là giả thiết minh hoạ về cách tái sử dụng
+tần số.}
+\label{fig:bupsong}
+\end{figure}
+
+Thiết kế ``búp dẹt xếp chồng'' có lý do rất thực tế: vì vệ tinh bay gần như theo hướng Bắc -- Nam, một người dùng đứng yên
+sẽ lần lượt đi qua búp 1, búp 2, \ldots, búp 16 của cùng một vệ tinh, rồi sang vệ tinh kế tiếp trong cùng mặt phẳng. Mỗi
+búp phủ một dải rộng theo phương Đông -- Tây nên hệ thống không cần ăng-ten mảng pha phức tạp trên vệ tinh. Nhưng đó cũng
+chính là điểm yếu: búp không điều hướng, không đổi hình dạng, không tập trung được dung lượng vào nơi có nhu cầu cao
+(xem Chương~\ref{ch:danhgia}).
+
+\begin{vidu}[Ví dụ: tần suất chuyển búp và chuyển vệ tinh]
+Vận tốc vết chiếu của vệ tinh trên mặt đất (bỏ qua quay của Trái Đất):
+\[
+v_g = v\,\frac{R_E}{R_E + h} = 7{,}26 \times \frac{6371}{7571} \approx 6{,}1\ \text{km/s}.
+\]
+\begin{itemize}
+  \item Một búp rộng $\approx 65$\,km theo phương bay $\Rightarrow$ UT ở trong một búp khoảng $65/6{,}1 \approx 10{,}7$\,s.
+        Nghĩa là \textbf{chuyển giao giữa các búp} \eng{inter-beam handover} xảy ra khoảng 10 giây một lần.
+  \item Cả vết phủ dài $\approx 1040$\,km $\Rightarrow$ UT được một vệ tinh phục vụ tối đa khoảng $1040/6{,}1 \approx 170$\,s,
+        tức \textbf{chuyển giao vệ tinh} \eng{inter-satellite handover} cỡ 3 phút một lần.
+\end{itemize}
+Các con số này là ước lượng hình học, phù hợp với hiện tượng dao động SINR định kỳ (chuyển búp) và chuyển vệ tinh mà
+nghiên cứu đo đạc độc lập ghi nhận \cite{uvic2025}.
+\end{vidu}
+
+\section{Quỹ đạo và chuyển động}\label{sec:quydao}
+
+\subsection{Tham số quỹ đạo}
+
+OneWeb Gen~1 dùng quỹ đạo tròn, độ cao $h \approx 1200$\,km, góc nghiêng $i = 87{,}9^\circ$, chia thành
+\textbf{12 mặt phẳng quỹ đạo, mỗi mặt phẳng 49 vệ tinh} \cite{fcc2020}. Từ định luật hấp dẫn, với hằng số hấp dẫn địa tâm
+$\mu = 398\,600\ \text{km}^3/\text{s}^2$, bán kính Trái Đất $R_E = 6371$\,km, bán kính quỹ đạo $r = R_E + h = 7571$\,km:
+
+\begin{align}
+  v &= \sqrt{\frac{\mu}{r}} = \sqrt{\frac{398\,600}{7571}} \approx 7{,}26\ \text{km/s}, \label{eq:v}\\
+  T &= 2\pi\sqrt{\frac{r^3}{\mu}} \approx 6556\ \text{s} \approx 109{,}3\ \text{phút}. \label{eq:T}
+\end{align}
+Mỗi ngày một vệ tinh bay khoảng $1440/109{,}3 \approx 13{,}2$ vòng quanh Trái Đất. Khoảng cách góc giữa hai vệ tinh liền
+kề trong cùng mặt phẳng là $360^\circ/49 \approx 7{,}35^\circ$, tương ứng cung $\approx 817$\,km trên mặt đất -- nhỏ hơn
+chiều dài vết phủ dọc vết bay ($\approx 1040$\,km), nên các vết phủ \emph{chồng lên nhau} khoảng 200\,km. Đây chính là lý do
+cần 49 vệ tinh/mặt phẳng: đảm bảo dải phủ liên tục theo phương Bắc -- Nam.
+
+\subsection{Hình học chòm vệ tinh gần cực}
+
+Với góc nghiêng gần 90\textdegree, mỗi mặt phẳng quỹ đạo nhìn từ cực Bắc xuống gần như là một đường thẳng đi qua cực.
+Mười hai mặt phẳng được trải trên khoảng 180\textdegree{} kinh độ điểm nút (kiểu ``hình sao'' \eng{Walker star}, tương tự
+Iridium), tức khoảng cách RAAN cỡ $180^\circ/12 = 15^\circ$ (ước lượng theo thiết kế dạng sao). Ở nửa bên này, vệ tinh bay
+lên phía Bắc (nhánh đi lên); ở nửa bên kia, chúng bay xuống phía Nam (nhánh đi xuống). Giữa mặt phẳng đầu tiên và cuối
+cùng tồn tại một \textbf{đường nối} \eng{seam}, nơi hai mặt phẳng kề nhau chuyển động ngược chiều (Hình~\ref{fig:sao}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.05]
+  \fill[owlight] (0,0) circle (2.3);
+  \draw[owblue!70,thick] (0,0) circle (2.3);
+  \node[font=\scriptsize\sffamily,color=owblue] at (0,-2.55) {Trái Đất (nhìn từ cực Bắc)};
+  \foreach \k in {0,...,11}{
+    \pgfmathsetmacro{\a}{\k*15+3}
+    \draw[owblue!55,thin] (\a:3.6) -- (\a+180:3.6);
+    % nhánh đi lên (về cực): mũi tên hướng vào tâm
+    \draw[owgreen!80!black,-{Stealth[length=1.8mm]},thick] (\a:3.55) -- (\a:3.0);
+    % nhánh đi xuống: mũi tên hướng ra ngoài
+    \draw[owred!80,-{Stealth[length=1.8mm]},thick] (\a+180:3.0) -- (\a+180:3.55);
+  }
+  \fill[owdark] (0,0) circle (2pt) node[below right,font=\scriptsize\sffamily]{Cực Bắc};
+  % seam
+  \fill[orange!25,opacity=0.7] (0,0) -- (168:3.75) arc (168:183:3.75) -- cycle;
+  \fill[orange!25,opacity=0.7] (0,0) -- (348:3.75) arc (348:363:3.75) -- cycle;
+  \node[font=\footnotesize\sffamily\bfseries,color=oworange] at (175:4.35) {seam};
+  \node[font=\footnotesize\sffamily\bfseries,color=oworange] at (355:4.35) {seam};
+  \node[font=\scriptsize\sffamily,align=left,draw=owgray,fill=white,rounded corners,anchor=west] at (4.6,1.0)
+    {\textcolor{owgreen!80!black}{$\rightarrow$} nhánh đi lên (bay về cực)\\[2pt]
+     \textcolor{owred}{$\rightarrow$} nhánh đi xuống (rời cực)\\[2pt]
+     12 mặt phẳng, RAAN cách nhau $\approx$15\textdegree\\[2pt]
+     \textcolor{oworange}{\rule{3mm}{3mm}} seam: hai mặt phẳng kề nhau\\
+     \phantom{\rule{3mm}{3mm}} chuyển động ngược chiều};
+\end{tikzpicture}
+\caption{Hình học chòm vệ tinh gần cực dạng ``sao'' của OneWeb (sơ đồ nguyên lý, không theo tỉ lệ). Mọi mặt phẳng đều
+hội tụ ở hai cực.}
+\label{fig:sao}
+\end{figure}
+
+\paragraph{Hệ quả quan trọng: mật độ vệ tinh tăng theo vĩ độ.} Vì mọi mặt phẳng đều đi qua hai cực, số vệ tinh trên một
+đơn vị diện tích tăng xấp xỉ theo $1/\cos\varphi$ ($\varphi$ là vĩ độ). Ở xích đạo, 24 ``dải'' (12 nhánh lên + 12 nhánh
+xuống) mỗi dải rộng $\approx 1600$\,km (tương đương $\approx 14{,}4^\circ$ kinh độ) vừa đủ phủ kín $360^\circ$ -- gần như không
+có dư. Ở vĩ độ 60\textdegree{}, mật độ vệ tinh gấp đôi xích đạo; ở 75\textdegree{}, gấp gần 4 lần (Hình~\ref{fig:matdo}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.82\textwidth,height=6.2cm,
+  xlabel={Vĩ độ $\varphi$ (độ)},ylabel={Mật độ vệ tinh tương đối},
+  xmin=0,xmax=80,ymin=0,ymax=6,grid=both,grid style={gray!20},
+  tick label style={font=\footnotesize},label style={font=\small},
+  legend style={font=\footnotesize,at={(0.03,0.97)},anchor=north west}]
+  \addplot[very thick,owblue,domain=0:80,samples=100] {1/cos(x)};
+  \addlegendentry{$\approx 1/\cos\varphi$ (gần đúng cho quỹ đạo cực)}
+  \addplot[only marks,mark=*,oworange] coordinates {(0,1) (45,1.414) (60,2) (75,3.86)};
+  \node[font=\scriptsize\sffamily,anchor=west] at (axis cs:2,1.35) {xích đạo: phủ ``vừa khít''};
+  \node[font=\scriptsize\sffamily,anchor=east] at (axis cs:73,3.95) {75\textdegree: $\approx$3{,}9$\times$};
+  \node[font=\scriptsize\sffamily,anchor=south east] at (axis cs:59,2.1) {60\textdegree: 2$\times$};
+\end{axis}
+\end{tikzpicture}
+\caption{Mật độ vệ tinh tương đối theo vĩ độ (mô hình gần đúng). Dung lượng khả dụng ở vùng vĩ độ cao lớn hơn đáng kể
+so với vùng nhiệt đới.}
+\label{fig:matdo}
+\end{figure}
+
+Đây là lý do OneWeb có thế mạnh tự nhiên ở vùng vĩ độ cao (Alaska, Canada, Bắc Âu, Bắc Cực -- nơi GEO phủ kém hoặc không
+phủ được), nhưng dung lượng ở vùng xích đạo và nhiệt đới -- trong đó có Việt Nam -- là ``mỏng'' nhất. Vùng xích đạo còn
+chịu thêm ràng buộc tránh nhiễu với vệ tinh GEO (Mục~\ref{sec:pitch}).
+
+\subsection{Hình học tầm nhìn: góc ngẩng, khoảng cách nghiêng và vùng phủ}\label{sec:hinhhoc}
+
+Gọi $\varepsilon$ là góc ngẩng \eng{elevation} từ trạm mặt đất lên vệ tinh, $\eta$ là góc nadir tại vệ tinh, $\lambda$ là
+góc tâm Trái Đất giữa trạm và điểm dưới vệ tinh, $d$ là khoảng cách nghiêng \eng{slant range}. Từ tam giác
+Trái Đất -- trạm -- vệ tinh (Hình~\ref{fig:hinhhoc}):
+\begin{align}
+  \sin\eta &= \frac{R_E\cos\varepsilon}{R_E + h}, \qquad \lambda = 90^\circ - \varepsilon - \eta, \label{eq:eta}\\
+  d &= \sqrt{(R_E+h)^2 - R_E^2\cos^2\varepsilon} \;-\; R_E\sin\varepsilon. \label{eq:d}
+\end{align}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.8]
+  % Trái Đất
+  \coordinate (O) at (0,0);
+  \draw[owblue,thick,fill=owlight] (O) circle (3);
+  \draw[owblue!40,dashed] (O) circle (4.2);
+  \node[font=\scriptsize\sffamily,color=owblue,anchor=west] at (20:4.3) {quỹ đạo};
+  % vệ tinh ở góc 90 độ, trạm ở góc 90+lambda (lambda ~ 22 deg phóng đại)
+  \coordinate (S) at (90:4.2);
+  \coordinate (G) at (112:3);
+  \fill[owblue] (S) circle (3pt) node[above right,font=\small\sffamily]{Vệ tinh};
+  \fill[owgreen] (G) circle (3pt) node[above left,font=\small\sffamily]{Trạm/UT};
+  \fill (O) circle (1.5pt) node[below,font=\small\sffamily]{O};
+  \draw[thick] (O) -- (S) node[midway,right,font=\small]{$R_E+h$};
+  \draw[thick] (O) -- (G) node[midway,left,font=\small]{$R_E$};
+  \draw[very thick,oworange] (G) -- (S) node[midway,above left,font=\small]{$d$};
+  % đường chân trời tại G
+  \draw[owgray] ($(G)!-0.9cm!90:(O)$) -- ($(G)!2.2cm!90:(O)$);
+  \node[font=\scriptsize\sffamily,color=owgray,anchor=west] at ($(G)!2.25cm!90:(O)$) {chân trời};
+  % góc
+  \coordinate (Hr) at ($(G)!1.6cm!90:(O)$);
+  \pic[draw,owred,angle radius=1.1cm,"$\varepsilon$",angle eccentricity=1.3,font=\small] {angle = Hr--G--S};
+  \pic[draw,owblue,angle radius=0.9cm,"$\lambda$",angle eccentricity=1.35,font=\small] {angle = S--O--G};
+  \pic[draw,owgreen!60!black,angle radius=0.75cm,"$\eta$",angle eccentricity=1.4,font=\small] {angle = G--S--O};
+  \draw[owgray,dashed] (O) -- ($(O)!1.25!(G)$);
+\end{tikzpicture}
+
+\vspace{6pt}
+\begin{tikzpicture}
+\begin{axis}[width=0.62\textwidth,height=6.3cm,
+  xlabel={Góc ngẩng $\varepsilon$ (độ)},ylabel={Khoảng cách nghiêng $d$ (km)},
+  xmin=10,xmax=90,ymin=1000,ymax=3300,grid=both,grid style={gray!20},
+  tick label style={font=\scriptsize},label style={font=\small},
+  axis y line*=left]
+  \addplot[very thick,oworange,domain=10:90,samples=80]
+    {1000*(sqrt(7.571^2-(6.371*cos(x))^2)-6.371*sin(x))};
+  \draw[dashed,owgray] (axis cs:55,1000) -- (axis cs:55,1412);
+  \fill[owred] (axis cs:55,1412) circle (2pt);
+  \node[font=\scriptsize\sffamily,anchor=south west] at (axis cs:56,1430) {55\textdegree: 1412 km};
+  \fill[owred] (axis cs:15,2761) circle (2pt);
+  \node[font=\scriptsize\sffamily,anchor=west] at (axis cs:17,2800) {15\textdegree: 2761 km};
+\end{axis}
+\begin{axis}[width=0.62\textwidth,height=6.3cm,xmin=10,xmax=90,ymin=3.336,ymax=11.007,
+  axis y line*=right,axis x line=none,ylabel={Trễ một chiều $d/c$ (ms)},
+  tick label style={font=\scriptsize},label style={font=\small}]
+\end{axis}
+\end{tikzpicture}
+
+\caption{Trên: hình học tầm nhìn vệ tinh (phóng đại để dễ nhìn). Dưới: khoảng cách nghiêng và độ trễ truyền sóng một chiều
+theo góc ngẩng với $h = 1200$\,km (tính theo \eqref{eq:d}).}
+\label{fig:hinhhoc}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả tính hình học tầm nhìn với $h = 1200$\,km (nhóm tự tính theo \eqref{eq:eta}--\eqref{eq:d}).}
+\label{tab:hinhhoc}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Góc ngẩng $\varepsilon$ & Góc nadir $\eta$ & Góc tâm $\lambda$ & Bán kính vùng phủ & Khoảng cách $d$ & Trễ một chiều\\
+\midrule
+90\textdegree & 0\textdegree & 0\textdegree & 0\,km & 1200\,km & 4{,}0\,ms\\
+62\textdegree & 23{,}3\textdegree & 4{,}7\textdegree & 526\,km & 1330\,km & 4{,}4\,ms\\
+55\textdegree & 28{,}9\textdegree & 6{,}1\textdegree & 683\,km & 1412\,km & 4{,}7\,ms\\
+50\textdegree & 32{,}7\textdegree & 7{,}3\textdegree & 807\,km & 1487\,km & 5{,}0\,ms\\
+30\textdegree & 46{,}8\textdegree & 13{,}2\textdegree & 1470\,km & 1999\,km & 6{,}7\,ms\\
+15\textdegree & 54{,}4\textdegree & 20{,}6\textdegree & 2294\,km & 2761\,km & 9{,}2\,ms\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kết hợp với kích thước vết phủ ở Mục~\ref{sec:bupsong}: nửa chiều ngang $\approx 800$\,km ứng với góc ngẩng mép vết phủ
+khoảng $50^\circ$; nửa chiều dọc $\approx 520$\,km ứng với khoảng $62^\circ$. Như vậy OneWeb là hệ thống \emph{góc ngẩng cao}:
+người dùng luôn ``nhìn'' vệ tinh ở góc ngẩng lớn hơn khoảng 50--55\textdegree. Phân tích của del Portillo cũng dùng góc
+ngẩng tối thiểu 55\textdegree{} cho người dùng OneWeb \cite{delportillo2019}. Góc ngẩng cao giúp giảm che khuất (cây cối,
+nhà cao tầng), giảm quãng đường qua khí quyển (giảm suy hao mưa) và giảm nhiễu tới/từ cung GEO -- nhưng đổi lại mỗi vệ
+tinh phủ diện tích nhỏ hơn, nên cần nhiều vệ tinh hơn.
+
+\subsection{Vì sao chọn độ cao 1200\,km?}
+
+\begin{table}[htbp]
+\centering
+\caption{Đánh đổi khi chọn độ cao quỹ đạo.}
+\label{tab:docao}
+\small
+\begin{tabularx}{\textwidth}{@{}X X@{}}
+\toprule
+\textbf{Lợi ích của độ cao 1200\,km} & \textbf{Cái giá phải trả}\\
+\midrule
+Vùng phủ mỗi vệ tinh lớn hơn so với quỹ đạo 500--600\,km $\Rightarrow$ cần ít vệ tinh hơn (588 vệ tinh đủ phủ toàn cầu). &
+Suy hao không gian tự do lớn hơn khoảng 6--7\,dB so với 550\,km $\Rightarrow$ cần ăng-ten UT lớn hơn/công suất lớn hơn.\\
+Lực cản khí quyển gần như bằng 0 $\Rightarrow$ tốn ít nhiên liệu duy trì quỹ đạo. &
+Trễ truyền sóng lớn hơn khoảng 2 lần so với 550\,km.\\
+Thời gian một vệ tinh đi qua đầu người dùng dài hơn $\Rightarrow$ chuyển giao ít hơn. &
+Vệ tinh hỏng sẽ \emph{không tự rơi} trong hàng trăm năm $\Rightarrow$ rủi ro rác vũ trụ; buộc phải chủ động đưa ra khỏi quỹ đạo.\\
+Ít vùng ``đông đúc'' hơn so với tầng 500--600\,km. &
+Môi trường bức xạ khắc nghiệt hơn (gần vành đai Van Allen trong) $\Rightarrow$ ảnh hưởng tuổi thọ linh kiện COTS.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Tần số hoạt động}\label{sec:tanso}
+
+OneWeb dùng \textbf{băng Ku cho liên kết người dùng} và \textbf{băng Ka cho liên kết cổng (feeder)}. Việc tách hai
+băng giúp liên kết người dùng dùng ăng-ten nhỏ, ít bị mưa ảnh hưởng (Ku), còn liên kết cổng có băng thông lớn, ăng-ten trạm
+cổng lớn bù được suy hao mưa (Ka).
+
+\begin{table}[htbp]
+\centering
+\caption{Kế hoạch tần số của OneWeb Gen~1 (theo hồ sơ FCC và phân tích kỹ thuật \cite{fcc2016,delportillo2019}).}
+\label{tab:tanso}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}p{3.6cm}p{2.3cm}X@{}}
+\toprule
+\textbf{Liên kết} & \textbf{Dải tần} & \textbf{Băng} & \textbf{Ghi chú}\\
+\midrule
+Người dùng, đường xuống (vệ tinh $\to$ UT) & 10{,}7--12{,}7\,GHz & Ku & 2\,GHz; kênh 250\,MHz (8 kênh); phân cực RHCP\\
+Người dùng, đường lên (UT $\to$ vệ tinh) & 12{,}75--13{,}25 và 14{,}0--14{,}5\,GHz & Ku & kênh 125\,MHz; phân cực LHCP; dải 12{,}75--13{,}25\,GHz không dùng tại Mỹ\\
+Cổng, đường xuống (vệ tinh $\to$ SNP) & 17{,}8--20{,}2\,GHz & Ka & kênh $\approx$155\,MHz (theo \cite{delportillo2019})\\
+Cổng, đường lên (SNP $\to$ vệ tinh) & 27{,}5--30{,}0\,GHz & Ka & kênh $\approx$250\,MHz\\
+TT\&C & -- & -- & qua ăng-ten đa hướng, trạm TT\&C riêng (Inuvik, Longyearbyen)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[xscale=0.68,yscale=1.1]
+  % trục tần số 10 -> 31 GHz
+  \draw[-{Stealth},thick] (10,0) -- (31.2,0) node[right,font=\footnotesize\sffamily]{GHz};
+  \foreach \f in {10,12,...,30}{
+    \draw (\f,0.08) -- (\f,-0.08) node[below,font=\scriptsize]{\f};
+  }
+  % Ku downlink
+  \fill[kuband!70] (10.7,0.15) rectangle (12.7,1.25);
+  \node[font=\scriptsize\sffamily,align=center,white] at (11.7,0.7) {Ku\\xuống};
+  % Ku uplink
+  \fill[kuband!40] (12.75,0.15) rectangle (13.25,1.25);
+  \fill[kuband!40] (14.0,0.15) rectangle (14.5,1.25);
+  \node[font=\scriptsize\sffamily,align=center] at (13.6,1.65) {Ku lên};
+  \draw[kuband!60,thin] (13.0,1.25) -- (13.4,1.5);  \draw[kuband!60,thin] (14.25,1.25) -- (13.8,1.5);
+  % Ka downlink
+  \fill[kaband!70] (17.8,0.15) rectangle (20.2,1.25);
+  \node[font=\scriptsize\sffamily,align=center,white] at (19.0,0.7) {Ka\\xuống};
+  % Ka uplink
+  \fill[kaband!40] (27.5,0.15) rectangle (30.0,1.25);
+  \node[font=\scriptsize\sffamily,align=center] at (28.75,0.7) {Ka\\lên};
+  % chú thích
+  \draw[decorate,decoration={brace,amplitude=5pt}] (10.7,1.95) -- node[above=6pt,font=\scriptsize\sffamily]{Liên kết người dùng (UT $\leftrightarrow$ vệ tinh)} (14.5,1.95);
+  \draw[decorate,decoration={brace,amplitude=5pt}] (17.8,1.95) -- node[above=6pt,font=\scriptsize\sffamily,align=center]{Liên kết cổng\\(vệ tinh $\to$ SNP)} (20.2,1.95);
+  \draw[decorate,decoration={brace,amplitude=5pt}] (27.5,1.95) -- node[above=6pt,font=\scriptsize\sffamily,align=center]{Liên kết cổng\\(SNP $\to$ vệ tinh)} (30.0,1.95);
+\end{tikzpicture}
+\caption{Phân bố phổ tần của OneWeb Gen~1 trên trục tần số.}
+\label{fig:tanso}
+\end{figure}
+
+\paragraph{Chia sẻ phổ với vệ tinh địa tĩnh.} Các dải Ku và Ka trên đều được dùng chung với rất nhiều hệ thống GEO (truyền
+hình trực tiếp, VSAT). Theo Quy chế vô tuyến điện của ITU (Điều 22), một hệ thống phi địa tĩnh (NGSO) phải giữ
+\emph{mật độ thông lượng công suất tương đương} (EPFD) tại mặt đất dưới các ngưỡng bảo vệ GEO. OneWeb đáp ứng bằng góc ngẩng
+cao, kỹ thuật \emph{progressive pitch} và tắt búp sóng có chọn lọc -- trình bày ở Mục~\ref{sec:pitch}. Ngoài Ku/Ka, OneWeb
+còn nộp hồ sơ cấp phép cho thành phần băng V \cite{fccv}, nhưng thành phần này chưa được triển khai.
+
+\section{Năng lượng}\label{sec:nangluong}
+
+\subsection{Cấu hình nguồn}
+Vệ tinh dùng hai cánh pin mặt trời và ắc-quy Li-ion. Các nhà sản xuất không công bố chính thức công suất; một số nguồn
+thứ cấp ước lượng ở mức khoảng 1--1{,}5\,kW, phù hợp với cỡ vệ tinh 150\,kg (cần coi là \emph{giá trị tham khảo}). Phụ tải
+lớn nhất là các bộ khuếch đại công suất của tải trọng và động cơ đẩy điện (khi nâng quỹ đạo).
+
+\subsection{Chu kỳ nhật thực}
+Trong mỗi vòng quỹ đạo, vệ tinh có thể đi vào bóng Trái Đất; khi đó toàn bộ tải phải chạy bằng ắc-quy. Với quỹ đạo tròn độ
+cao $h$ và góc $\beta$ giữa mặt phẳng quỹ đạo và hướng Mặt Trời, tỉ lệ thời gian trong bóng tối là
+\begin{equation}
+  f_e = \frac{1}{180^\circ}\arccos\!\left(\frac{\sqrt{h^2 + 2R_E h}}{(R_E+h)\cos\beta}\right),
+  \qquad |\beta| < \beta^* = \arcsin\frac{R_E}{R_E+h}.
+\end{equation}
+Với $h = 1200$\,km: $\beta^* \approx 57{,}3^\circ$; khi $\beta = 0$, $f_e \approx 31{,}8\,\%$, tức thời gian nhật thực tối đa
+khoảng \textbf{35 phút} trong mỗi vòng 109 phút. Vì OneWeb dùng quỹ đạo gần cực và các mặt phẳng trải đều theo RAAN, tại
+một thời điểm có mặt phẳng gần như không bao giờ vào bóng tối (quỹ đạo ``sáng -- tối'' \eng{dawn--dusk}), có mặt phẳng chịu
+nhật thực dài nhất; và góc $\beta$ của mỗi mặt phẳng thay đổi chậm theo mùa (Hình~\ref{fig:nhatthuc}). Bài toán thiết kế
+nguồn phải xét trường hợp xấu nhất: ắc-quy phải cấp đủ năng lượng cho $\approx 35$ phút, $\approx 13$ chu kỳ nạp/xả mỗi ngày,
+tức hơn 20\,000 chu kỳ trong 5 năm.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.78\textwidth,height=5.6cm,
+  xlabel={Góc beta $\beta$ (độ)},ylabel={Thời gian nhật thực (phút/vòng)},
+  xmin=0,xmax=75,ymin=0,ymax=40,grid=both,grid style={gray!20},
+  tick label style={font=\footnotesize},label style={font=\small}]
+  \addplot[very thick,owblue,domain=0:57.25,samples=120]
+    {acos(0.54026/cos(x))/180*109.27};
+  \addplot[very thick,owblue] coordinates {(57.3,0) (75,0)};
+  \draw[dashed,owred] (axis cs:57.3,0) -- (axis cs:57.3,38);
+  \node[font=\scriptsize\sffamily,anchor=west,color=owred] at (axis cs:58,30) {$\beta^*\approx57{,}3^\circ$: hết nhật thực};
+  \node[font=\scriptsize\sffamily,anchor=south west] at (axis cs:1,35) {$\beta=0$: $\approx$34{,}8 phút};
+\end{axis}
+\end{tikzpicture}
+\caption{Thời gian vệ tinh ở trong bóng Trái Đất mỗi vòng quỹ đạo theo góc $\beta$ ($h=1200$\,km, nhóm tự tính).}
+\label{fig:nhatthuc}
+\end{figure}
+
+\section{Khả năng vận hành}\label{sec:vanhanh}
+
+\subsection{Vòng đời một vệ tinh}
+
+Hình~\ref{fig:vongdoi} mô tả vòng đời điển hình của một vệ tinh OneWeb.
+\begin{enumerate}
+  \item \textbf{Phóng và tách}: tên lửa đưa một lô 32--40 vệ tinh (Soyuz: 32--36; Falcon~9: 40; LVM3: 36) lên quỹ đạo
+        thấp khoảng 450--500\,km (ví dụ LVM3 ngày 26/3/2023 đưa vệ tinh vào quỹ đạo 450\,km, nghiêng 87{,}4\textdegree{}
+        \cite{isro2023}). Vệ tinh tách theo nhiều đợt để giãn cách.
+  \item \textbf{Kiểm tra trên quỹ đạo} \eng{LEOP}: thu tín hiệu, mở cánh pin, kiểm tra hệ thống.
+  \item \textbf{Nâng quỹ đạo} bằng động cơ Hall: lực đẩy rất nhỏ nhưng hiệu suất nhiên liệu cao. Theo trình bày của
+        OneWeb tại UNOOSA (2016), giai đoạn nâng từ 475\,km lên 1200\,km dài khoảng 60--70 ngày với quỹ đạo tăng dần liên
+        tục được sàng lọc va chạm \cite{unoosa2016}. Thả ở độ cao thấp có lợi: vệ tinh lỗi sẽ tự rơi nhanh nhờ lực cản.
+  \item \textbf{Khai thác}: giữ vị trí trong mặt phẳng, điều khiển tư thế (bao gồm progressive pitch), né va chạm.
+  \item \textbf{Kết thúc}: hạ quỹ đạo bằng động cơ để đốt cháy trong khí quyển; nếu vệ tinh hỏng không tự hạ được thì cần dịch
+        vụ thu dọn chủ động (ADR) -- đây là lý do vệ tinh được gắn tấm docking từ tính.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=0.35cm]
+  \node[khoi,text width=2.1cm] (a) {Phóng theo lô\\32--40 vệ tinh};
+  \node[khoi,right=of a,text width=2.1cm] (b) {Tách ở\\$\approx$450--500 km};
+  \node[khoi,right=of b,text width=2.2cm] (c) {Nâng quỹ đạo\\bằng đẩy điện\\(vài tháng)};
+  \node[khoixanh,right=of c,text width=2.2cm] (d) {Khai thác ở\\1200 km\\($\approx$5 năm+)};
+  \node[khoicam,right=of d,text width=2.1cm] (e) {Hạ quỹ đạo\\hoặc ADR};
+  \foreach \u/\v in {a/b,b/c,c/d,d/e} \draw[muiten] (\u) -- (\v);
+  \draw[owred,muiten,dashed] (b.south) -- ++(0,-0.7) node[below,font=\scriptsize\sffamily,align=center,color=owred]{vệ tinh lỗi: tự rơi\\nhanh nhờ lực cản};
+\end{tikzpicture}
+\caption{Vòng đời của một vệ tinh OneWeb.}
+\label{fig:vongdoi}
+\end{figure}
+
+\subsection{Điều hành mạng và vệ tinh}
+
+\begin{itemize}
+  \item \textbf{Trung tâm điều hành vệ tinh (SOC)}: theo dõi trạng thái hơn 600 vệ tinh, lập kế hoạch thao tác quỹ đạo, né
+        va chạm, cập nhật lịch tư thế.
+  \item \textbf{Trung tâm điều hành mạng (NOC)}: quản lý tài nguyên vô tuyến, lịch chuyển giao, SNP, PoP và SLA khách hàng.
+  \item \textbf{Trạm TT\&C}: theo nghiên cứu của Đại học Victoria, hai trạm TT\&C ở Inuvik (Canada) và Longyearbyen
+        (Svalbard, Na Uy) đồng thời đóng vai trò SNP \cite{uvic2025}. Vị trí gần cực giúp mỗi vệ tinh quỹ đạo gần cực đi qua
+        tầm nhìn của trạm ở hầu hết các vòng bay.
+\end{itemize}
+Vì mọi vệ tinh đều giống nhau và bay theo lịch xác định trước, việc vận hành được tự động hoá cao: lịch chuyển giao
+búp/vệ tinh/SNP được tính trước từ lịch thiên văn \eng{ephemeris}.
+
+\section{Thời gian duy trì (tuổi thọ) và kế hoạch thay thế}\label{sec:tuoitho}
+
+Tuổi thọ thiết kế của vệ tinh OneWeb Gen~1 thường được nêu là khoảng 5 năm khi hoạt động ở LEO \cite{airporttech}; một số
+danh mục vệ tinh ghi 7+ năm \cite{keeptrack}. Các vệ tinh Gen~1 được phóng trong giai đoạn 2019--2024, nghĩa là những lô đầu
+tiên đã hoặc sắp hết tuổi thọ danh định. Do đó, việc thay thế là bắt buộc để duy trì dịch vụ:
+\begin{itemize}
+  \item 12/2024: Eutelsat đặt Airbus 100 vệ tinh; 01/2026: đặt thêm 340 vệ tinh, tổng 440 vệ tinh thay thế Gen~1, sản xuất
+        tại Toulouse (Pháp), bắt đầu giao từ cuối 2026 \cite{satnews2026a,sir2026}.
+  \item 09/2026: đặt thêm 229 vệ tinh ``Gen 1.5'' với khả năng định nghĩa bằng phần mềm và chở tải trọng ký gửi
+        \eng{hosted payload}; tổng cộng 669 vệ tinh; mục tiêu khoảng 1300 vệ tinh hoạt động vào năm 2030 \cite{satnews2026b,rgn2026}.
+  \item Các vệ tinh mới được thiết kế để \emph{tương thích ngược} với thiết bị đầu cuối hiện có \cite{satnews2026b}.
+  \item Lần phóng 21 với 32 vệ tinh làm mới được chuẩn bị trên Falcon~9 từ Vandenberg, dự kiến khoảng cuối tháng 11/2026 \cite{advtv2026}.
+\end{itemize}
+
+\begin{canhbao}[Vấn đề rác vũ trụ ở độ cao 1200\,km]
+Ở 1200\,km mật độ khí quyển cực thấp, nên một vệ tinh chết sẽ tồn tại trên quỹ đạo hàng trăm năm trở lên. Vì vậy, khả
+năng \emph{chủ động} hạ quỹ đạo ở cuối đời là yêu cầu sống còn. OneWeb gắn tấm docking từ tính trên phần lớn vệ tinh và hợp
+tác với Astroscale trong nhiệm vụ ELSA-M nhằm bắt và kéo một vệ tinh OneWeb không còn hoạt động ra khỏi quỹ đạo
+\cite{astroscale}. Lịch phóng ELSA-M đã nhiều lần lùi; các danh mục phóng gần đây ghi ``không sớm hơn 2028''.
+\end{canhbao}
+
+\section{Mô hình triển khai}\label{sec:trienkhai}
+
+\subsection{Chiến dịch phóng}
+
+\begin{table}[htbp]
+\centering
+\caption{Tóm tắt chiến dịch phóng OneWeb Gen~1 (tổng hợp từ \cite{sfn2023,isro2023,spacenews2024,tecknexus2023}).}
+\label{tab:phong}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.1cm}p{3.6cm}p{2.6cm}X@{}}
+\toprule
+\textbf{Giai đoạn} & \textbf{Tên lửa / bãi phóng} & \textbf{Số lần phóng} & \textbf{Ghi chú}\\
+\midrule
+02/2019--02/2022 & Soyuz (Kourou, Baikonur, Vostochny) qua Arianespace & 13 & hơn 400 vệ tinh; 6 vệ tinh đầu tiên năm 2019\\
+03/2022 & Soyuz, Baikonur & (hủy) & 36 vệ tinh bị giữ tại Nga\\
+10/2022 và 03/2023 & LVM3 (Ấn Độ) & 2 & 2 $\times$ 36 vệ tinh\\
+12/2022--03/2023 & Falcon~9 (SpaceX) & 3 & 3 $\times$ 40 vệ tinh; đạt 618 vệ tinh ngày 26/3/2023\\
+05/2023 & Falcon~9 & 1 & 16 vệ tinh, gồm JoeySat; tổng 634\\
+10/2024 & Falcon~9 & 1 & 20 vệ tinh dự phòng, lần cuối của Gen~1\\
+từ cuối 2026 & Falcon~9, Ariane~64, MaiaSpace\ldots & -- & vệ tinh thay thế/Gen~1.5 \cite{satnews2026c,rgn2026}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Có thể rút ra ba đặc điểm của mô hình triển khai:
+\begin{enumerate}
+  \item \textbf{Triển khai theo mặt phẳng}: mỗi lô vệ tinh thường đưa vào cùng một hoặc hai mặt phẳng quỹ đạo, sau đó dùng
+        đẩy điện để dàn đều vị trí trong mặt phẳng. Dịch vụ được mở dần theo vùng: các vùng vĩ độ cao (trên khoảng
+        50\textdegree{} Bắc) có dịch vụ trước, vì ở đó các mặt phẳng hội tụ nên chỉ cần một phần chòm vệ tinh là đã phủ
+        liên tục \cite{analysys}.
+  \item \textbf{Dự phòng trên quỹ đạo}: tổng số vệ tinh phóng ($\approx$ 654) vượt số danh định (588) để có vệ tinh dự
+        phòng nóng thay thế ngay khi một vệ tinh hỏng.
+  \item \textbf{Song song với hạ tầng mặt đất}: vì không có ISL, vùng phủ \emph{thực tế} phụ thuộc cả vào việc có SNP
+        trong tầm nhìn; do đó việc xây SNP ở nhiều quốc gia là một phần của mô hình triển khai (Chương~\ref{ch:thietbi}).
+\end{enumerate}
+
+\subsection{Các pha quy hoạch theo hồ sơ cấp phép}
+
+\begin{table}[htbp]
+\centering
+\caption{Quy hoạch chòm vệ tinh OneWeb trong các hồ sơ FCC và kế hoạch hiện tại.}
+\label{tab:pha}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.3cm}X p{3.2cm}@{}}
+\toprule
+\textbf{Pha} & \textbf{Cấu hình} & \textbf{Trạng thái}\\
+\midrule
+Hồ sơ gốc (2016) & 720 vệ tinh, 18 mặt phẳng $\times$ 40, 1200\,km, 87{,}9\textdegree{} \cite{unoosa2016} & thay thế bởi Pha 1\\
+Pha 1 (sửa đổi 2020) & 588 vệ tinh 87{,}9\textdegree{} (12 $\times$ 49) + 128 vệ tinh 55\textdegree{} (8 mặt phẳng); tổng 716 \cite{fcc2020} & đã triển khai phần 87{,}9\textdegree\\
+Pha 2 (hồ sơ 2021) & tối đa 6372 vệ tinh: 1764 ở 87{,}9\textdegree{} (36 $\times$ 49), 2304 ở 40\textdegree, 2304 ở 55\textdegree{} \cite{fcc2021} & không triển khai theo dạng này\\
+Làm mới 2026--2030 & 440 vệ tinh thay thế + 229 Gen~1.5; mục tiêu $\approx$1300 vệ tinh hoạt động năm 2030 & đang sản xuất\\
+Sau 2030 & Chuyển dần khách hàng sang IRIS\textsuperscript{2} (chòm đa quỹ đạo của EU) & đang triển khai\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{ghinho}
+\begin{itemize}
+  \item 588 vệ tinh danh định = 12 mặt phẳng $\times$ 49; độ cao 1200\,km; nghiêng 87{,}9\textdegree; chu kỳ $\approx$ 109 phút.
+  \item Vệ tinh $\approx$ 150\,kg, nền Arrow, đẩy điện xenon, tải trọng bent-pipe, 16 búp Ku cố định + 2 ăng-ten Ka.
+  \item Ku cho người dùng (10{,}7--12{,}7 / 12{,}75--14{,}5\,GHz); Ka cho trạm cổng (17{,}8--20{,}2 / 27{,}5--30\,GHz).
+  \item UT luôn nhìn vệ tinh ở góc ngẩng cao ($\gtrsim$ 50--55\textdegree); chuyển búp $\sim$10\,s, chuyển vệ tinh $\sim$3 phút.
+  \item Mật độ vệ tinh tăng theo vĩ độ: mạnh ở vùng cực, ``mỏng'' ở xích đạo.
+  \item Tuổi thọ $\approx$5 năm $\Rightarrow$ đang thay thế bằng 669 vệ tinh mới (2026--2030).
+\end{itemize}
+\end{ghinho}
+
+\begin{thuyettrinh}
+Dùng ba hình theo thứ tự: Hình~\ref{fig:sao} (12 mặt phẳng hội tụ ở cực) $\to$ Hình~\ref{fig:bupsong} (16 búp dẹt) $\to$
+Hình~\ref{fig:matdo} (mật độ theo vĩ độ). Thông điệp: \emph{``Thiết kế hình học quyết định gần như mọi thứ -- từ tần suất
+chuyển giao đến việc vùng nào được nhiều dung lượng.''} Có thể hỏi ngược khán giả: \emph{``Theo các bạn, Việt Nam ở vĩ độ
+khoảng 10--23\textdegree{} Bắc thì được lợi hay chịu thiệt với thiết kế này?''}
+\end{thuyettrinh}
+
+%% ============================================================================
+\chapter{Giao tiếp giữa các vệ tinh}\label{ch:isl}
+%% ============================================================================
+
+\section{Khái niệm liên kết giữa các vệ tinh (ISL)}
+
+Liên kết giữa các vệ tinh \eng{Inter-Satellite Link -- ISL} là đường truyền trực tiếp từ vệ tinh này sang vệ tinh khác,
+không đi qua mặt đất. Trong một chòm vệ tinh LEO có thể có:
+\begin{itemize}
+  \item \textbf{ISL trong mặt phẳng} \eng{intra-plane}: nối vệ tinh với vệ tinh đi trước/đi sau trong cùng mặt phẳng.
+        Khoảng cách và hướng gần như cố định, dễ thực hiện.
+  \item \textbf{ISL giữa các mặt phẳng} \eng{inter-plane}: nối với vệ tinh ở mặt phẳng bên cạnh. Khoảng cách, góc thay
+        đổi liên tục; gần cực các mặt phẳng giao nhau, gần seam vận tốc tương đối rất lớn nên thường phải ngắt.
+  \item \textbf{Công nghệ}: ISL vô tuyến (băng Ka, V, E) hoặc ISL quang (laser) -- băng thông lớn, chùm rất hẹp, không cần
+        cấp phép phổ nhưng đòi hỏi hệ thống bám -- định hướng chính xác.
+\end{itemize}
+Khi có ISL, mạng vệ tinh trở thành một \emph{mạng lưới} \eng{mesh} trên không gian: gói tin có thể đi qua nhiều vệ tinh rồi
+mới xuống trạm cổng ở nơi thuận lợi, thậm chí đi xuyên đại dương mà không cần trạm cổng ở giữa.
+
+\section{OneWeb Gen~1: lựa chọn \emph{không} dùng ISL}
+
+Vệ tinh OneWeb Gen~1 \textbf{không có ISL} \cite{delportillo2019,uvic2025,nextspaceflight}. Mọi giao tiếp ``giữa các vệ
+tinh'' trong hệ thống thực chất diễn ra \emph{gián tiếp qua mặt đất}:
+\begin{itemize}
+  \item \textbf{Dữ liệu người dùng}: đi theo tuyến UT $\to$ vệ tinh $\to$ SNP $\to$ cáp quang mặt đất. Nếu hai người dùng
+        ở hai châu lục nói chuyện với nhau, lưu lượng đi lên vệ tinh A, xuống SNP gần A, chạy qua mạng cáp quang toàn cầu,
+        lên SNP gần B, lên vệ tinh B rồi xuống người dùng B.
+  \item \textbf{Điều phối mạng}: việc phối hợp giữa các vệ tinh (ai phục vụ vùng nào, khi nào chuyển giao, tắt búp nào để
+        tránh nhiễu GEO) được tính tập trung ở mặt đất (NOC/SOC) và nạp lên từng vệ tinh qua kênh TT\&C. Các vệ tinh
+        không ``nói chuyện'' với nhau.
+  \item \textbf{Đồng bộ}: các vệ tinh chạy theo lịch thời gian chung (từ mặt đất, GNSS), không cần trao đổi trạng thái trực tiếp.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.92,every node/.style={transform shape}]
+  \tikzset{sat/.pic={
+      \fill[owblue] (-0.2,-0.13) rectangle (0.2,0.13);
+      \fill[owblue!40] (-0.65,-0.07) rectangle (-0.22,0.07);
+      \fill[owblue!40] (0.22,-0.07) rectangle (0.65,0.07);}}
+  % ===== trái: bent-pipe
+  \begin{scope}
+    \node[font=\small\sffamily\bfseries,color=owblue] at (2.6,4.6) {(a) OneWeb Gen 1: bent-pipe, không ISL};
+    \fill[green!12] (-0.6,-0.1) rectangle (6.0,-0.8);
+    \foreach \x/\n in {0.4/1,2.6/2,4.8/3} \pic at (\x,3.2) {sat};
+    \node[circle,fill=owgreen,inner sep=2pt,label={[font=\scriptsize\sffamily]below:UT}] (u) at (-0.2,0) {};
+    \node[rectangle,fill=owblue,inner sep=2.5pt,label={[font=\scriptsize\sffamily]below:SNP 1}] (g1) at (1.2,0) {};
+    \node[rectangle,fill=owblue,inner sep=2.5pt,label={[font=\scriptsize\sffamily]below:SNP 2}] (g2) at (5.4,0) {};
+    \draw[kuband,very thick,-{Stealth}] (u) -- (0.35,3.05);
+    \draw[kaband,very thick,-{Stealth}] (0.5,3.05) -- (g1);
+    \draw[owdark,very thick,-{Stealth},dashed] (g1) to[bend left=18] node[above=1pt,font=\scriptsize\sffamily,fill=white,inner sep=1pt]{cáp quang mặt đất} (g2);
+    \draw[owred,thick] (1.15,3.45) -- (1.85,2.95); \draw[owred,thick] (1.15,2.95) -- (1.85,3.45);
+    \draw[owred,thick] (3.35,3.45) -- (4.05,2.95); \draw[owred,thick] (3.35,2.95) -- (4.05,3.45);
+    \node[font=\scriptsize\sffamily,color=owred] at (2.6,3.75) {không có liên kết vệ tinh -- vệ tinh};
+  \end{scope}
+  % ===== phải: ISL mesh
+  \begin{scope}[xshift=8cm]
+    \node[font=\small\sffamily\bfseries,color=owgreen!60!black] at (2.6,4.6) {(b) Mô hình có ISL (tham chiếu)};
+    \fill[green!12] (-0.6,-0.1) rectangle (6.0,-0.8);
+    \fill[kuband!15] (1.3,-0.1) rectangle (4.3,-0.8);
+    \node[font=\scriptsize\sffamily,color=kuband!80!black] at (2.8,-0.45) {đại dương / không có SNP};
+    \foreach \x in {0.4,2.6,4.8} \pic at (\x,3.2) {sat};
+    \node[circle,fill=owgreen,inner sep=2pt,label={[font=\scriptsize\sffamily]below:UT}] (u2) at (-0.2,0) {};
+    \node[rectangle,fill=owblue,inner sep=2.5pt,label={[font=\scriptsize\sffamily]below:Gateway}] (g3) at (5.4,0) {};
+    \draw[kuband,very thick,-{Stealth}] (u2) -- (0.35,3.05);
+    \draw[owgreen!70!black,very thick,-{Stealth}] (0.75,3.2) -- (2.2,3.2);
+    \draw[owgreen!70!black,very thick,-{Stealth}] (2.95,3.2) -- (4.4,3.2);
+    \node[font=\scriptsize\sffamily,color=owgreen!60!black] at (2.6,3.6) {ISL quang/vô tuyến};
+    \draw[kaband,very thick,-{Stealth}] (4.9,3.05) -- (g3);
+  \end{scope}
+\end{tikzpicture}
+\caption{So sánh kiến trúc bent-pipe một chặng của OneWeb Gen~1 (a) với kiến trúc có ISL (b). Trong (a), vệ tinh chỉ hữu
+dụng khi đồng thời nhìn thấy UT và một SNP.}
+\label{fig:islcompare}
+\end{figure}
+
+\subsection{Vì sao OneWeb Gen~1 không dùng ISL?}
+
+Đây là quyết định thiết kế có chủ đích, có thể lý giải từ nhiều góc độ:
+\begin{enumerate}
+  \item \textbf{Chi phí và khối lượng}: đầu cuối ISL quang (kính thiên văn nhỏ, cơ cấu bám, bộ xử lý định tuyến) làm tăng
+        khối lượng, công suất và giá thành -- trái với mục tiêu vệ tinh 150\,kg giá rẻ, sản xuất hàng loạt.
+  \item \textbf{Tải trọng trong suốt}: ISL chỉ có ý nghĩa khi vệ tinh có khả năng \emph{tái sinh} \eng{regenerative} --
+        giải điều chế, đọc gói và định tuyến. Tải trọng bent-pipe của OneWeb không làm việc này.
+  \item \textbf{Thời gian đưa ra thị trường}: tại thời điểm thiết kế (2015--2016), ISL quang cho chòm hàng trăm vệ tinh
+        chưa chín muồi về thương mại.
+  \item \textbf{Mô hình kinh doanh và pháp lý}: mô hình bán buôn qua đối tác ở từng quốc gia, cùng yêu cầu ``hạ cánh'' lưu
+        lượng trong nước (giám sát hợp pháp, bảo mật quốc gia) khiến việc đặt SNP tại nhiều nước vừa là nhu cầu kỹ thuật vừa
+        là lợi thế khi xin giấy phép.
+\end{enumerate}
+
+\subsection{Hệ quả kỹ thuật của việc không có ISL}
+
+\paragraph{1. Cần mạng lưới SNP dày đặc toàn cầu.} Để một vệ tinh phục vụ được người dùng, nó phải đồng thời nhìn thấy một
+SNP. Với vết phủ người dùng bán kính vài trăm km và SNP có thể liên lạc ở góc ngẩng thấp hơn, mỗi SNP ``nuôi'' được một vùng
+có bán kính cỡ 1500--2000\,km quanh nó. Do đó OneWeb cần khoảng 40 SNP trên toàn thế giới \cite{uvic2025}, kể cả ở các vị trí
+hẻo lánh (Svalbard, Inuvik, Alaska, các đảo giữa đại dương). Phân tích của del Portillo cho thấy hệ thống cần khoảng 61 trạm
+mặt đất để phủ hết vùng có nhu cầu và khoảng 71 trạm để đạt thông lượng tối đa; nếu có ISL 5\,Gbps thì chỉ cần khoảng 27 trạm
+\cite{delportillo2019}.
+
+\paragraph{2. ``Lỗ hổng'' phủ sóng ở giữa đại dương.} Ở những vùng cách mọi SNP quá xa (giữa Thái Bình Dương, Nam Đại Dương),
+vệ tinh không thể đồng thời thấy người dùng và trạm cổng, nên không phục vụ được. Nghiên cứu năm 2025 chỉ ra vẫn cần thêm
+SNP ở các vùng xa như Polynésie thuộc Pháp, Fiji, Mauritius, Saint Helena \cite{uvic2025}.
+
+\paragraph{3. Định tuyến vòng qua mạng mặt đất.} Lưu lượng hạ cánh ở SNP gần nhất mà vệ tinh thấy, sau đó phải đi trên cáp
+quang mặt đất (đôi khi cả cáp biển) về PoP ``nhà'' của khách hàng. Khi SNP thay đổi, quãng đường mặt đất thay đổi theo, gây
+\textbf{nhảy độ trễ}. Đo đạc thực tế cho thấy RTT tăng từ khoảng 50\,ms lên khoảng 100\,ms khi SNP đổi từ Southbury sang
+Santa Paula (Mỹ) \cite{uvic2025}.
+
+\paragraph{4. Khả năng chống chịu phụ thuộc hạ tầng mặt đất.} Nếu cáp quang nối SNP bị đứt, các vệ tinh trên vùng đó mất
+đường ra Internet -- trái ngược với kỳ vọng ``mạng vệ tinh độc lập với mặt đất'' \cite{uvic2025}.
+
+\paragraph{5. Mất dung lượng.} Mô phỏng của Pachler và cộng sự ước tính thông lượng hệ thống OneWeb ở cấu hình ban đầu khoảng
+1{,}44\,Tbps; nếu chòm mở rộng có ISL 20\,Gbps thì thông lượng tăng thêm khoảng 13\,\% so với không ISL
+\cite{pachler2021,uvic2025}.
+
+\begin{vidu}[Ví dụ: độ trễ khi có và không có ISL]
+Giả sử một tàu biển ở giữa đại dương, SNP gần nhất cách 3000\,km.
+\begin{itemize}
+  \item \textbf{Không ISL (OneWeb Gen~1)}: không có vệ tinh nào cùng lúc thấy tàu (góc ngẩng $\geq$ 50\textdegree{}, tức trong
+        bán kính $\approx$ 800\,km) và thấy SNP (giả sử góc ngẩng tối thiểu 15\textdegree, bán kính $\approx$ 2300\,km) vì
+        $800 + 2300 = 3100\,\text{km}$ chỉ vừa sát 3000\,km $\Rightarrow$ ở ranh giới vùng phục vụ; xa hơn một chút là mất dịch vụ.
+  \item \textbf{Có ISL}: tín hiệu đi lên vệ tinh trên đầu tàu (1200\,km), chuyển qua 3--4 vệ tinh (mỗi chặng $\approx$ 800--900\,km),
+        xuống gateway. Tổng quãng đường cỡ $1200 + 3\times 850 + 1500 \approx 5250$\,km $\Rightarrow$ trễ một chiều
+        $\approx 17{,}5$\,ms. Dịch vụ vẫn liên tục.
+\end{itemize}
+\end{vidu}
+
+\section{Hướng phát triển: từ JoeySat đến IRIS\textsuperscript{2}}
+
+\begin{itemize}
+  \item \textbf{JoeySat (2023)}: vệ tinh thử nghiệm phóng cùng lần phóng 19, phát triển trong chương trình Sunrise (ESA và
+        Cơ quan Vũ trụ Anh), mang tải trọng số do SatixFy UK phát triển, thử nghiệm \emph{xử lý tái sinh số}, mảng ăng-ten
+        quét điện tử đa búp, tạo búp số và \emph{nhảy búp} \eng{beam hopping} -- cho phép chuyển dung lượng tới nơi có nhu
+        cầu và đổi cường độ tín hiệu theo yêu cầu khách hàng \cite{tecknexus2023}.
+  \item \textbf{Định hướng ``Gen~2'' (công bố 12/2025)}: đại diện Eutelsat OneWeb khu vực châu Á -- Thái Bình Dương mô tả thế
+        hệ mới sẽ có ISL quang, tải trọng tái sinh, tạo búp và thông lượng tới UT cao hơn \cite{businesstoday2025}.
+  \item \textbf{Chiến lược hiện tại (09/2026)}: Eutelsat không phát triển một kiến trúc Gen~2 độc lập, mà dùng 669 vệ tinh
+        thay thế/Gen~1.5 làm cầu nối và hướng tới \textbf{IRIS\textsuperscript{2}} -- chòm đa quỹ đạo của Liên minh châu Âu,
+        trong đó Eutelsat dẫn dắt phần LEO và các vệ tinh dùng \textbf{ISL quang} \cite{satnews2026b,rgn2026}. Một số phân tích
+        nhận định vệ tinh thay thế Gen~1 không có ISL, tức là cập nhật dần chứ chưa phải một thế hệ mới thực sự \cite{paxex2026}.
+\end{itemize}
+
+\begin{ghinho}
+OneWeb Gen~1 \textbf{không có ISL}: mạng có dạng hình sao, mỗi vệ tinh là ``ống dẫn'' nối UT với một SNP trong tầm nhìn.
+Hệ quả: cần $\sim$40 SNP toàn cầu; có vùng đại dương không phục vụ được; lưu lượng đi vòng qua cáp quang; độ trễ nhảy khi
+đổi SNP; mất một phần dung lượng. ISL quang sẽ xuất hiện ở các thế hệ sau (IRIS\textsuperscript{2}).
+\end{ghinho}
+
+\begin{thuyettrinh}
+Chiếu Hình~\ref{fig:islcompare} và đặt câu hỏi: \emph{``Một con tàu ở giữa Thái Bình Dương thì sao?''}. Đây là câu hỏi giúp
+khán giả tự nhận ra hạn chế lớn nhất của Gen~1. Sau đó nhấn mạnh rằng không có ISL là một \emph{đánh đổi có chủ đích}
+(rẻ, nhanh, đơn giản, hợp pháp lý) chứ không phải ``thiếu sót''.
+\end{thuyettrinh}
+
+%% ============================================================================
+\chapter{Giao tiếp vệ tinh -- mặt đất và các vấn đề khi vệ tinh chuyển động}\label{ch:matdat}
+\chaptermark{Giao tiếp vệ tinh -- mặt đất}
+%% ============================================================================
+
+\section{Hai loại liên kết vệ tinh -- mặt đất}
+
+\begin{itemize}
+  \item \textbf{Liên kết người dùng} \eng{user link}, băng Ku: giữa UT và vệ tinh qua một trong 16 búp cố định.
+  \item \textbf{Liên kết cổng} \eng{feeder link}, băng Ka: giữa vệ tinh và SNP, qua 2 ăng-ten Ka điều hướng trên vệ tinh
+        (một ăng-ten đang dùng, một ăng-ten để chuẩn bị chuyển giao/dự phòng) \cite{delportillo2019}.
+\end{itemize}
+Theo chiều dữ liệu:
+\begin{itemize}
+  \item \textbf{Chiều xuôi} \eng{forward}: Internet $\to$ PoP $\to$ SNP $\xrightarrow{\text{Ka lên}}$ vệ tinh
+        $\xrightarrow{\text{Ku xuống}}$ UT.
+  \item \textbf{Chiều ngược} \eng{return}: UT $\xrightarrow{\text{Ku lên}}$ vệ tinh $\xrightarrow{\text{Ka xuống}}$ SNP
+        $\to$ PoP $\to$ Internet.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[lb/.style={font=\scriptsize\sffamily,align=center}]
+  \node[khoixanh,minimum width=2.5cm] (ut) at (0,0) {UT\\(modem + ăng-ten Ku)};
+  \node[khoi,minimum width=2.3cm] (sat) at (5.2,0) {Vệ tinh\\(bent-pipe)};
+  \node[khoi,minimum width=2.5cm] (snp) at (10.4,0) {SNP\\(RF Ka + modem)};
+  \node[khoi,minimum width=2.3cm] (core) at (10.4,-2.0) {Lõi mạng + PoP};
+  \node[khoicam,minimum width=2.0cm] (net) at (6.6,-2.0) {Internet};
+  \draw[muiten,kaband] ([yshift=5pt]snp.west) -- node[above,lb]{Ka lên\\27{,}5--30 GHz} ([yshift=5pt]sat.east);
+  \draw[muiten,kuband] ([yshift=5pt]sat.west) -- node[above,lb]{Ku xuống\\10{,}7--12{,}7 GHz} ([yshift=5pt]ut.east);
+  \draw[muiten,kuband,dashed] ([yshift=-5pt]ut.east) -- node[below,lb]{Ku lên\\12{,}75--14{,}5 GHz} ([yshift=-5pt]sat.west);
+  \draw[muiten,kaband,dashed] ([yshift=-5pt]sat.east) -- node[below,lb]{Ka xuống\\17{,}8--20{,}2 GHz} ([yshift=-5pt]snp.west);
+  \draw[thick,{Stealth}-{Stealth}] (snp) -- node[right,lb]{cáp quang} (core);
+  \draw[thick,{Stealth}-{Stealth}] (core) -- (net);
+  \node[lb,anchor=west] at (-1.2,-2.0) {nét liền: chiều xuôi (forward)\\nét đứt: chiều ngược (return)};
+\end{tikzpicture}
+\caption{Chuỗi liên kết hai chiều qua một vệ tinh bent-pipe.}
+\label{fig:chuoi}
+\end{figure}
+
+\section{Lớp vật lý và quỹ đường truyền}\label{sec:linkbudget}
+
+\subsection{Điều chế, mã hoá và đa truy nhập}
+
+Giao diện vô tuyến của OneWeb là công nghệ riêng, không được công bố đầy đủ. Hughes Network Systems là đối tác phát triển
+phần hệ thống mặt đất (SNP, lõi mạng) và chipset/modem đầu cuối. Các nghiên cứu phân tích hệ thống thường mô hình hoá lớp vật
+lý theo họ chuẩn DVB-S2X: điều chế thích ứng từ QPSK tới APSK bậc cao, mã LDPC, hệ số roll-off 0{,}1
+\cite{delportillo2019}. Với điều chế -- mã hoá thích ứng \eng{ACM}, mỗi UT được cấp MODCOD tốt nhất mà chất lượng kênh cho
+phép tại thời điểm đó; khi trời mưa, MODCOD giảm xuống để giữ kết nối thay vì mất liên lạc. Đường xuống của mỗi búp là một
+sóng mang băng rộng 250\,MHz ghép kênh theo thời gian cho nhiều UT; đường lên dùng kênh 125\,MHz chia sẻ theo thời gian/tần số.
+
+\subsection{Quỹ đường truyền minh hoạ (đường xuống người dùng)}
+
+Công suất tín hiệu thu trên mật độ tạp âm:
+\begin{equation}
+  \frac{C}{N_0}\,[\text{dBHz}] = \text{EIRP} - L_{\text{FS}} - L_{\text{khác}} + \frac{G}{T} - 10\log_{10}k,
+  \qquad L_{\text{FS}} = 92{,}45 + 20\log_{10} d_{\text{km}} + 20\log_{10} f_{\text{GHz}},
+\end{equation}
+với $10\log_{10}k = -228{,}6$\,dBW/K/Hz.
+
+\begin{table}[htbp]
+\centering
+\caption{Quỹ đường xuống Ku minh hoạ (giả thiết của nhóm; EIRP búp theo \cite{delportillo2019}, trời quang, chưa tính nhiễu).}
+\label{tab:linkbudget}
+\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+\textbf{Tham số} & \textbf{Giá trị} & \textbf{Ghi chú}\\
+\midrule
+Tần số $f$ & 11{,}7\,GHz & giữa dải 10{,}7--12{,}7\,GHz\\
+EIRP mỗi búp & 34{,}6\,dBW & theo phân tích hồ sơ cấp phép\\
+Khoảng cách $d$ (góc ngẩng 55\textdegree) & 1412\,km & Bảng~\ref{tab:hinhhoc}\\
+Suy hao không gian tự do $L_{\text{FS}}$ & $-176{,}8$\,dB & $92{,}45 + 63{,}0 + 21{,}4$\\
+Suy hao khí quyển + lệch hướng & $-0{,}9$\,dB & trời quang\\
+Ăng-ten UT 0{,}75\,m, hiệu suất 65\,\% & 37{,}4\,dBi & $G = 10\log[\eta(\pi D/\lambda)^2]$\\
+Nhiệt độ tạp âm hệ thống & 350\,K (25{,}4\,dBK) & \\
+$G/T$ của UT & 12{,}0\,dB/K & \\
+Hằng số Boltzmann & $+228{,}6$ & $-10\log k$\\
+\midrule
+$C/N_0$ & \textbf{97{,}5\,dBHz} & \\
+Băng thông 250\,MHz & 84{,}0\,dBHz & \\
+$C/N$ & \textbf{13{,}5\,dB} & \\
+\midrule
+MODCOD khả dụng (dự trữ $\approx$ 1\,dB) & 32APSK 3/4 hoặc 16APSK 8/9 & $\approx$ 3{,}3--3{,}7\,bit/s/Hz\\
+Tốc độ ký hiệu & $250/(1+0{,}1) \approx 227$\,Mbaud & roll-off 0{,}1\\
+Thông lượng một búp (trời quang) & $\approx 750$--$840$\,Mbit/s & giới hạn trên\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+So sánh: del Portillo và cộng sự, với giả thiết thận trọng hơn (16APSK 2/3), thu được khoảng 600\,Mbit/s mỗi búp; thông lượng
+tối đa một vệ tinh khoảng 9{,}97\,Gbit/s, nhưng thông lượng trung bình thực tế chỉ khoảng 2{,}2\,Gbit/s/vệ tinh do phần lớn
+thời gian vệ tinh bay trên đại dương, vùng ít dân hoặc bị giới hạn bởi ràng buộc nhiễu \cite{delportillo2019,pachler2021}.
+Đây là một điểm quan trọng khi đánh giá hệ thống LEO: \emph{dung lượng ``trên giấy'' khác xa dung lượng ``bán được''}.
+
+\section{Độ trễ truyền dẫn}\label{sec:dotre}
+
+\begin{vidu}[Ví dụ: độ trễ phần không gian của OneWeb]
+Đường đi của một gói tin khứ hồi: UT $\to$ vệ tinh $\to$ SNP $\to$ vệ tinh $\to$ UT (4 chặng).
+\begin{itemize}
+  \item \textbf{Tốt nhất} (UT và SNP đều thấy vệ tinh ở thiên đỉnh): $4 \times 1200\,\text{km}/c \approx 16$\,ms.
+  \item \textbf{Điển hình} (UT ở 55\textdegree, SNP ở 15\textdegree): $2 \times (1412 + 2761)\,\text{km}/c \approx 27{,}8$\,ms.
+\end{itemize}
+Đo đạc thực tế cho RTT tối thiểu khoảng 45\,ms (UT ở Trung Tây Hoa Kỳ, PoP Ashburn) \cite{uvic2025}. Phần chênh lệch
+$\approx$ 17--30\,ms đến từ: xử lý modem và khung truyền lớp MAC, lập lịch/xếp hàng, và đoạn cáp quang từ SNP tới PoP
+(khoảng 5\,µs/km). So với RTT tối thiểu $\approx 477$\,ms của GEO, OneWeb nhanh hơn khoảng 10 lần.
+\end{vidu}
+
+\section{Các vấn đề phát sinh khi vệ tinh chuyển động}\label{sec:chuyendong}
+
+Vệ tinh LEO chuyển động với vận tốc $\approx 7{,}26$\,km/s so với tâm Trái Đất. Từ góc nhìn của một trạm mặt đất, mỗi vệ
+tinh mọc lên, bay qua và lặn xuống trong vài phút. Điều này gây ra sáu nhóm vấn đề chính.
+
+\subsection{Vấn đề 1 -- Khoảng cách, suy hao và độ trễ thay đổi liên tục}
+
+Khi vệ tinh đi từ mép vết phủ vào thiên đỉnh, khoảng cách giảm từ $\approx 1490$\,km xuống 1200\,km rồi tăng lại. Suy hao
+không gian tự do thay đổi $20\log_{10}(1490/1200) \approx 1{,}9$\,dB với UT; với SNP (góc ngẩng có thể xuống 10--15\textdegree)
+mức thay đổi tới $20\log_{10}(2761/1200) \approx 7{,}2$\,dB. Độ trễ một chiều thay đổi trong khoảng 4--9\,ms.
+
+\textbf{Giải pháp}: điều khiển công suất thích ứng, ACM (đổi MODCOD theo $C/N$), bộ đệm jitter, và lập lịch có tính tới độ
+trễ thay đổi. Độ trễ thay đổi chậm và \emph{dự đoán được} từ lịch thiên văn.
+
+\subsection{Vấn đề 2 -- Dịch tần Doppler}
+
+Khi vệ tinh tiến lại gần, tần số thu được cao hơn tần số phát; khi ra xa thì thấp hơn. Với tốc độ thay đổi khoảng cách
+$\dot d$, độ dịch Doppler là $f_D = -f\,\dot d/c$. Với một lần bay qua thiên đỉnh (bỏ qua chuyển động quay của Trái Đất),
+gọi $\lambda(t) = \omega t$ là góc tâm, $\omega = v/r$:
+\begin{equation}
+  d(t) = \sqrt{R_E^2 + r^2 - 2R_E r\cos\lambda(t)}, \qquad
+  \dot d(t) = \frac{R_E\, v \sin\lambda(t)}{d(t)}.
+\end{equation}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.86\textwidth,height=6.6cm,
+  xlabel={Thời gian so với lúc vệ tinh ở thiên đỉnh (s)},ylabel={Dịch Doppler $f_D$ (kHz)},
+  xmin=-120,xmax=120,ymin=-200,ymax=200,grid=both,grid style={gray!20},
+  tick label style={font=\footnotesize},label style={font=\small},
+  legend style={font=\footnotesize,at={(0.5,0.03)},anchor=south}]
+  % rho = R/r = 0.84150, v = 7.2559 km/s, omega = 9.5838e-4 rad/s; kHz = f[GHz]*ddot[km/s]*3.33564
+  \addplot[very thick,kuband,domain=-112:112,samples=161]
+    {-11.7*3.33564*0.84150*7.2559*sin(deg(9.5838e-4*x))/sqrt(1+0.84150^2-2*0.84150*cos(deg(9.5838e-4*x)))};
+  \addlegendentry{Ku xuống 11{,}7 GHz}
+  \addplot[very thick,dashed,kuband!60!black,domain=-112:112,samples=161]
+    {-14.25*3.33564*0.84150*7.2559*sin(deg(9.5838e-4*x))/sqrt(1+0.84150^2-2*0.84150*cos(deg(9.5838e-4*x)))};
+  \addlegendentry{Ku lên 14{,}25 GHz}
+  \draw[owgray,dashed] (axis cs:-112,-200) -- (axis cs:-112,200);
+  \draw[owgray,dashed] (axis cs:112,-200) -- (axis cs:112,200);
+  \node[font=\scriptsize\sffamily,rotate=90,anchor=south] at (axis cs:-112,-90) {góc ngẩng 55\textdegree};
+  \node[font=\scriptsize\sffamily,rotate=90,anchor=north] at (axis cs:112,90) {góc ngẩng 55\textdegree};
+  \node[font=\scriptsize\sffamily,anchor=west,fill=white,inner sep=1pt] at (axis cs:-105,150) {đang tiến lại: $f_D>0$};
+  \node[font=\scriptsize\sffamily,anchor=east,fill=white,inner sep=1pt] at (axis cs:105,-150) {đang ra xa: $f_D<0$};
+\end{axis}
+\end{tikzpicture}
+\caption{Dịch Doppler trên liên kết người dùng trong một lần vệ tinh bay qua thiên đỉnh ($h=1200$\,km; nhóm tự tính,
+bỏ qua quay Trái Đất).}
+\label{fig:doppler}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Độ dịch Doppler cực đại (ước lượng của nhóm, $h=1200$\,km).}
+\label{tab:doppler}
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Liên kết} & \textbf{Góc ngẩng thấp nhất} & $|\dot d|_{\max}$ (km/s) & \textbf{Tần số} & $|f_D|_{\max}$\\
+\midrule
+UT, Ku xuống & 55\textdegree & 3{,}50 & 11{,}7\,GHz & $\approx$ 137\,kHz\\
+UT, Ku lên & 55\textdegree & 3{,}50 & 14{,}25\,GHz & $\approx$ 166\,kHz\\
+SNP, Ka xuống & 15\textdegree & 5{,}90 & 19\,GHz & $\approx$ 374\,kHz\\
+SNP, Ka lên & 15\textdegree & 5{,}90 & 28{,}5\,GHz & $\approx$ 560\,kHz\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ngoài độ lớn Doppler, \emph{tốc độ biến thiên} Doppler cũng đáng kể (đổi dấu trong vòng vài phút, nhanh nhất khi vệ tinh ở
+thiên đỉnh). Vì vệ tinh là bent-pipe, Doppler của liên kết người dùng và liên kết cổng \emph{cộng dồn} trong tín hiệu tới
+modem.
+
+\textbf{Giải pháp}: UT có bộ thu GNSS biết vị trí của mình và có lịch thiên văn của vệ tinh, nên tính trước $\dot d(t)$ để
+\emph{bù trước} \eng{pre-compensation} tần số phát và dò bám tần số thu; SNP bù phần Doppler của liên kết cổng. Phần dư
+nhỏ được vòng khoá tần số của modem xử lý. Đây cũng là cách 3GPP NTN xử lý Doppler cho vệ tinh LEO.
+
+\subsection{Vấn đề 3 -- Bám vệ tinh (tracking)}
+
+Tốc độ góc của vệ tinh khi ở thiên đỉnh là $v/h = 7{,}26/1200 \approx 6{,}05$\,mrad/s $\approx 0{,}35^\circ$/s. Một ăng-ten
+parabol 0{,}73\,m ở 11{,}7\,GHz có độ rộng búp khoảng $70\lambda/D \approx 2{,}5^\circ$, nghĩa là sau khoảng 7 giây không
+bám, vệ tinh đã ra khỏi búp chính. Vì vậy UT và ăng-ten SNP phải \textbf{bám liên tục}:
+\begin{itemize}
+  \item Ăng-ten parabol: dùng bệ xoay ba trục (cơ khí), điều khiển theo lịch thiên văn kết hợp dò đỉnh tín hiệu.
+  \item Ăng-ten phẳng quét điện tử (ESA): đổi pha các phần tử để lái búp, không có bộ phận chuyển động, phù hợp cho
+        xe cộ, tàu, máy bay.
+  \item Trên vệ tinh: 2 ăng-ten Ka gắn gimbal tự bám SNP; 16 búp Ku cố định (không cần bám, vì búp quét qua mặt đất theo vệ
+        tinh).
+\end{itemize}
+
+\subsection{Vấn đề 4 -- Chuyển giao (handover)}\label{sec:handover}
+
+Đây là vấn đề trung tâm của mọi hệ thống LEO. Với OneWeb có ba cấp chuyển giao, xảy ra ở các thang thời gian khác nhau
+(Hình~\ref{fig:handover}):
+
+\begin{enumerate}
+  \item \textbf{Chuyển búp} \eng{inter-beam}: UT chuyển từ búp $k$ sang búp $k+1$ của \emph{cùng} vệ tinh -- khoảng 10 giây
+        một lần (Mục~\ref{sec:bupsong}). Không cần đổi hướng ăng-ten; chỉ đổi kênh tần số/khe thời gian. Đo đạc cho thấy hiện
+        tượng này tạo dao động SINR định kỳ nhưng độ trễ nhìn chung ổn định \cite{uvic2025}.
+  \item \textbf{Chuyển vệ tinh} \eng{inter-satellite}: UT chuyển sang vệ tinh kế tiếp trong cùng mặt phẳng hoặc mặt phẳng bên
+        cạnh -- khoảng vài phút một lần. Ăng-ten phải đổi hướng sang vệ tinh mới. Ở vĩ độ cao, nhiều mặt phẳng chồng lên nhau
+        nên chuyển vệ tinh có thể dày hơn.
+  \item \textbf{Chuyển SNP} \eng{gateway/SNP handover}: lưu lượng chuyển sang hạ cánh ở SNP khác. Có thể xảy ra cùng lúc với
+        chuyển búp hoặc chuyển vệ tinh (vì mỗi búp/vệ tinh được ánh xạ tới một SNP). Đây là loại gây \emph{nhảy độ trễ}
+        đáng kể nhất vì đường cáp quang mặt đất tới PoP thay đổi \cite{uvic2025}.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[xscale=0.024,yscale=1]
+  % trục thời gian 0..420 s
+  \draw[-{Stealth},thick] (0,0) -- (440,0) node[right,font=\footnotesize\sffamily]{t (s)};
+  \foreach \t in {0,60,...,420} \draw (\t,0.08) -- (\t,-0.08) node[below,font=\scriptsize]{\t};
+  % hàng 1: búp (mỗi 10.7 s)
+  \node[font=\scriptsize\sffamily,anchor=east] at (-5,3.2) {Búp};
+  \foreach \i in {0,...,38}{
+    \pgfmathsetmacro{\a}{\i*10.7}
+    \pgfmathtruncatemacro{\c}{mod(\i,2)}
+    \ifnum\c=0 \fill[kuband!55] (\a,2.95) rectangle (\a+10.7,3.45);
+    \else \fill[kuband!25] (\a,2.95) rectangle (\a+10.7,3.45); \fi
+  }
+  % hàng 2: vệ tinh (mỗi ~170 s)
+  \node[font=\scriptsize\sffamily,anchor=east] at (-5,2.1) {Vệ tinh};
+  \fill[owblue!60] (0,1.85) rectangle (170,2.35); \node[font=\scriptsize\sffamily,white] at (85,2.1) {Vệ tinh A};
+  \fill[owblue!35] (170,1.85) rectangle (340,2.35); \node[font=\scriptsize\sffamily] at (255,2.1) {Vệ tinh B};
+  \fill[owblue!60] (340,1.85) rectangle (420,2.35); \node[font=\scriptsize\sffamily,white] at (380,2.1) {C};
+  % hàng 3: SNP
+  \node[font=\scriptsize\sffamily,anchor=east] at (-5,1.0) {SNP};
+  \fill[owgreen!50] (0,0.75) rectangle (235,1.25); \node[font=\scriptsize\sffamily] at (117,1.0) {SNP 1};
+  \fill[oworange!50] (235,0.75) rectangle (420,1.25); \node[font=\scriptsize\sffamily] at (327,1.0) {SNP 2 (xa PoP hơn)};
+  % chú thích nhảy trễ
+  \draw[owred,thick,-{Stealth}] (235,4.2) -- (235,1.3);
+  \node[font=\scriptsize\sffamily,color=owred,align=center,anchor=south] at (235,4.2) {đổi SNP: RTT có thể nhảy 50 $\to$ 100 ms};
+  \node[font=\scriptsize\sffamily,align=left,anchor=west] at (445,3.2) {$\approx$10 s/lần};
+  \node[font=\scriptsize\sffamily,align=left,anchor=west] at (445,2.1) {vài phút/lần};
+  \node[font=\scriptsize\sffamily,align=left,anchor=west] at (445,1.0) {phụ thuộc vị trí};
+\end{tikzpicture}
+\caption{Minh hoạ ba cấp chuyển giao trên cùng một trục thời gian (thời điểm cụ thể chỉ mang tính minh hoạ).}
+\label{fig:handover}
+\end{figure}
+
+\paragraph{Cơ chế ``nối trước khi cắt'' (make-before-break).} Với ăng-ten parabol đơn, khi đổi vệ tinh ăng-ten phải quay
+từ vệ tinh cũ (đang lặn) sang vệ tinh mới (đang mọc), gây gián đoạn. OneWeb giải quyết bằng thiết bị \emph{hai khẩu độ}:
+\begin{itemize}
+  \item Intellian OW70L có \textbf{hai chảo parabol 73\,cm} trên hai bệ ổn định 3 trục, hoạt động theo cặp chính -- phụ:
+        trong khi chảo chính phục vụ vệ tinh hiện tại, chảo phụ đã quay sẵn và bắt vệ tinh kế tiếp \cite{ow70l}.
+  \item Kymeta Hawk u8 dùng \textbf{bốn tấm} ăng-ten (hai phát, hai thu): một cặp kết nối với vệ tinh hiện tại, cặp kia kết
+        nối với vệ tinh tiếp theo để chuyển giao liền mạch \cite{kymeta}.
+  \item Các ăng-ten ESA đơn khẩu độ (ví dụ Hughes HL1120W) lái búp gần như tức thời bằng điện tử nên thời gian gián đoạn rất ngắn.
+\end{itemize}
+Phía SNP, mỗi trạm có nhiều ăng-ten (8--27 ăng-ten): luôn có ăng-ten rảnh bắt trước vệ tinh sắp tới, kết hợp với 2 ăng-ten Ka
+trên vệ tinh để chuyển giao liên kết cổng không gián đoạn.
+
+\paragraph{Chuyển giao được lập lịch trước.} Khác với di động mặt đất (chuyển giao dựa trên đo cường độ tín hiệu ngẫu nhiên),
+chuyển động của vệ tinh là \emph{tất định}. NOC tính trước lịch: búp nào, vệ tinh nào, SNP nào phục vụ mỗi vùng tại mỗi thời
+điểm, rồi phát lịch cho UT/SNP. Nhờ vậy chuyển giao được chuẩn bị trước, giảm mất gói.
+
+\subsection{Vấn đề 5 -- Nhiễu với hệ thống địa tĩnh và kỹ thuật ``progressive pitch''}\label{sec:pitch}
+
+Khi một vệ tinh OneWeb bay qua vùng gần xích đạo, nó có thể nằm \emph{thẳng hàng} \eng{in-line} giữa một trạm mặt đất của hệ
+GEO và vệ tinh GEO. Khi đó búp đường xuống của OneWeb chiếu thẳng vào búp chính của ăng-ten trạm GEO (gây nhiễu cho GEO), và
+ngược lại tín hiệu đường lên của trạm GEO đi vào vệ tinh OneWeb. Vì quy định ITU ưu tiên bảo vệ GEO, OneWeb phải tránh.
+
+Giải pháp đặc trưng của OneWeb là \textbf{progressive pitch} -- \emph{nghiêng dần} vệ tinh quanh trục pitch (trục vuông góc
+với mặt phẳng quỹ đạo) khi tiến về xích đạo, để hướng búp sóng lệch khỏi cung địa tĩnh, đảm bảo góc tách giữa hướng tới vệ
+tinh OneWeb và hướng tới cung GEO đủ lớn tại mọi điểm mặt đất \cite{zou2022,li2021}. Kết hợp với đó là \textbf{tắt có chọn lọc}
+một số búp ở vùng xích đạo khi không đảm bảo được góc tách \cite{delportillo2019}. Các phân tích ban đầu về hồ sơ cấp phép
+cũng cho thấy vệ tinh được thiết kế với dải nghiêng khoảng $\pm 10^\circ$ theo phương Bắc -- Nam \cite{satcomguru}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  % mặt đất cong
+  \draw[thick,owgreen!60!black,fill=green!10] (-6,-0.3) to[bend left=6] (6,-0.3) -- (6,-1) -- (-6,-1) -- cycle;
+  \node[font=\scriptsize\sffamily,color=owgreen!50!black] at (5.0,-0.75) {mặt đất (gần xích đạo)};
+  % cung GEO
+  \draw[owred,thick,dashed] (-6,5.2) to[bend left=4] (6,5.2);
+  \node[font=\scriptsize\sffamily,color=owred,anchor=east] at (6,5.55) {cung địa tĩnh (GEO)};
+  \fill[owred] (0.9,5.48) circle (3pt) node[above,font=\scriptsize\sffamily]{vệ tinh GEO};
+  % trạm GEO
+  \fill[owdark] (-1.6,0.05) circle (2.5pt) node[below,font=\scriptsize\sffamily]{trạm GEO};
+  \draw[owred!70,thick] (-1.6,0.05) -- (0.9,5.48);
+  % vệ tinh OneWeb trên đường thẳng hàng
+  \coordinate (L) at (-0.47,2.5);
+  \fill[owblue] (L) circle (3pt);
+  \node[font=\scriptsize\sffamily,color=owblue,anchor=east] at ($(L)+(-0.1,0.25)$) {OneWeb (không pitch)};
+  \fill[owblue!30] (L) -- ++(-140:2.5) arc (-140:-90:2.5) -- cycle;
+  \node[font=\scriptsize\sffamily,color=owred,align=center] at (-3.6,1.6) {thẳng hàng\\$\Rightarrow$ nhiễu};
+  % vệ tinh OneWeb có pitch
+  \coordinate (P) at (3.0,2.5);
+  \fill[owblue] (P) circle (3pt);
+  \node[font=\scriptsize\sffamily,color=owblue,anchor=west] at ($(P)+(0.15,0.25)$) {OneWeb (có pitch $\alpha$)};
+  \fill[owgreen!35] (P) -- ++(-130:2.55) arc (-130:-80:2.55) -- cycle;
+  \draw[owgray,dashed] (P) -- ++(-90:2.6);
+  \draw[owgreen!60!black,thick] (P) -- ++(-105:2.6);
+  \draw[->,thick] ($(P)+(-90:1.3)$) arc (-90:-105:1.3) node[midway,below,font=\scriptsize]{$\alpha$};
+  \node[font=\scriptsize\sffamily,color=owgreen!50!black,align=center] at (4.6,0.8) {búp lệch khỏi\\hướng cung GEO};
+\end{tikzpicture}
+\caption{Nguyên lý tránh nhiễu GEO bằng progressive pitch (sơ đồ nguyên lý, không theo tỉ lệ).}
+\label{fig:pitch}
+\end{figure}
+
+\textbf{Cái giá}: khi nghiêng hoặc tắt búp, vùng phủ ở xích đạo bị thu hẹp hoặc dịch chuyển; vì ở xích đạo các vết phủ của
+24 dải quỹ đạo vốn chỉ vừa khít, nên bài toán ``vừa tránh nhiễu, vừa phủ liên tục'' ở vùng này rất chặt. Đây là một nguyên nhân
+nữa khiến dung lượng vùng nhiệt đới thấp hơn vùng vĩ độ cao (Hình~\ref{fig:matdo}).
+
+\subsection{Vấn đề 6 -- Tô-pô mạng thay đổi và tính di động ở lớp IP}
+
+Vì UT liên tục đổi búp, đổi vệ tinh, đổi SNP, nếu địa chỉ IP gắn với SNP thì kết nối TCP sẽ đứt liên tục. OneWeb giải quyết
+theo cách giống mạng di động: \textbf{che giấu tính di động dưới lớp truy nhập}. Nghiên cứu đo đạc cho thấy UT dùng hai APN:
+APN0 là mạng con CGNAT (100.x.y.z) cho quản lý và cập nhật phần mềm, APN1 là kết nối WAN của khách hàng \cite{uvic2025}.
+Địa chỉ IP của khách hàng neo tại PoP ``nhà'' (OneWeb có khoảng 29 PoP), còn SNP chỉ là điểm vào mạng lõi -- giống như trạm
+gốc trong 4G/5G. Do đó chuyển giao SNP không làm đổi IP, nhưng làm đổi \emph{đường đi} và \emph{độ trễ}.
+
+\begin{ghinhou}
+Sáu vấn đề do chuyển động và giải pháp tương ứng:
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Vấn đề & Giải pháp chính của OneWeb\\
+\midrule
+Khoảng cách, suy hao, trễ biến đổi & ACM, điều khiển công suất, góc ngẩng cao\\
+Dịch Doppler (đến hàng trăm kHz) & Bù trước nhờ GNSS + lịch thiên văn, bám tần ở modem\\
+Bám vệ tinh ($\sim$0{,}35\textdegree/s) & Bệ 3 trục (parabol) hoặc ESA; gimbal Ka trên vệ tinh\\
+Chuyển giao búp/vệ tinh/SNP & Lập lịch trước, make-before-break (hai khẩu độ)\\
+Nhiễu với GEO & Progressive pitch, tắt búp có chọn lọc\\
+Tô-pô thay đổi ở lớp IP & Kiến trúc lõi kiểu di động, IP neo tại PoP\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{ghinhou}
+
+\begin{thuyettrinh}
+Phần này là ``xương sống'' của bài thuyết trình. Gợi ý trình bày theo cấu trúc \emph{vấn đề $\to$ con số $\to$ giải pháp}:
+ví dụ ``Doppler: cỡ 137--166\,kHz ở Ku, tới 560\,kHz ở Ka $\to$ UT biết vị trí của mình và của vệ tinh nên bù trước''. Dùng
+Hình~\ref{fig:handover} để giải thích vì sao người dùng OneWeb có thể thấy độ trễ ``nhảy bậc''.
+\end{thuyettrinh}
+
+%% ============================================================================
+\chapter{Thiết bị thu phát mặt đất}\label{ch:thietbi}
+%% ============================================================================
+
+Thiết bị mặt đất của OneWeb gồm hai nhóm lớn: \textbf{thiết bị đầu cuối người dùng (UT)} băng Ku và \textbf{trạm cổng SNP}
+băng Ka, cùng với trạm TT\&C và hạ tầng lõi/PoP.
+
+\section{Thiết bị đầu cuối người dùng (UT)}
+
+\subsection{Kiến trúc chung}
+
+Một UT gồm các khối sau (Hình~\ref{fig:ut}):
+\begin{itemize}
+  \item \textbf{Ăng-ten băng Ku}: parabol kép trên bệ cơ khí, hoặc ăng-ten phẳng quét điện tử (ESA).
+  \item \textbf{Khối cao tần}: bộ khuếch đại tạp âm thấp và đổi tần xuống (LNB) cho đường thu 10{,}7--12{,}7\,GHz; bộ đổi tần
+        lên và khuếch đại công suất (BUC) cho đường phát 14{,}0--14{,}5\,GHz (và 12{,}75--13{,}25\,GHz nơi được phép).
+  \item \textbf{Modem OneWeb}: điều chế/giải điều chế, mã hoá kênh, đồng bộ, bù Doppler, thực thi lệnh chuyển giao.
+  \item \textbf{Bộ điều khiển ăng-ten}: kết hợp lịch thiên văn, vị trí GNSS, cảm biến quán tính (với UT di động) để lái búp.
+  \item \textbf{Giao diện người dùng}: Ethernet, Wi-Fi, tùy chọn LTE/SD-WAN để dự phòng; trang quản lý tại 192.168.100.1
+        \cite{uvic2025}.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=0.45cm and 0.6cm,scale=0.93,every node/.style={transform shape}]
+  \node[khoi,minimum width=2.4cm] (ant) {Ăng-ten Ku\\(parabol kép\\hoặc ESA)};
+  \node[khoi,right=of ant,yshift=0.75cm,minimum width=2.2cm] (lnb) {LNB\\thu 10{,}7--12{,}7};
+  \node[khoi,right=of ant,yshift=-0.75cm,minimum width=2.2cm] (buc) {BUC\\phát 14{,}0--14{,}5};
+  \node[khoicam,right=0.8cm of lnb,yshift=-0.75cm,minimum width=2.5cm,minimum height=2.2cm] (modem) {Modem OneWeb\\[2pt]\scriptsize ACM, bù Doppler,\\\scriptsize chuyển giao};
+  \node[khoixanh,right=of modem,minimum width=2.4cm] (router) {Router / Wi-Fi\\LTE, SD-WAN};
+  \node[khoi,below=1.0cm of modem,minimum width=2.6cm] (acu) {Điều khiển ăng-ten\\(lịch thiên văn)};
+  \node[khoi,left=of acu,minimum width=1.6cm] (gnss) {GNSS\\+ IMU};
+  \node[draw,cylinder,shape border rotate=90,aspect=0.25,fill=owlight,draw=owblue,font=\scriptsize\sffamily,
+        minimum height=1cm,align=center,right=of router] (lan) {Mạng\\khách hàng};
+  \draw[muiten] (ant) -- (lnb);
+  \draw[muiten] (buc) -- (ant);
+  \draw[muiten] (lnb) -- (modem);
+  \draw[muiten] (modem) -- (buc);
+  \draw[thick,{Stealth}-{Stealth}] (modem) -- (router);
+  \draw[thick,{Stealth}-{Stealth}] (router) -- (lan);
+  \draw[muiten] (gnss) -- (acu);
+  \draw[muiten] (modem) -- (acu);
+  \draw[muiten,dashed] (acu.west) -| node[pos=0.75,left,font=\scriptsize\sffamily]{lái búp/xoay bệ} (ant.south);
+\end{tikzpicture}
+\caption{Sơ đồ khối chức năng của một thiết bị đầu cuối OneWeb.}
+\label{fig:ut}
+\end{figure}
+
+\subsection{Các dòng thiết bị tiêu biểu}
+
+\begin{table}[htbp]
+\centering
+\caption{Một số thiết bị đầu cuối OneWeb tiêu biểu (theo tài liệu nhà sản xuất/phân phối).}
+\label{tab:ut}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}p{2.3cm}X p{2.6cm}@{}}
+\toprule
+\textbf{Thiết bị} & \textbf{Phân khúc} & \textbf{Công nghệ ăng-ten} & \textbf{Tốc độ tối đa (xuống/lên)}\\
+\midrule
+Intellian OW70L & Cố định mặt đất & Hai chảo parabol 73\,cm, bệ ổn định 3 trục, chính -- phụ (make-before-break); lắp đặt chuyên nghiệp \cite{ow70l} & $\approx$195/32\,Mbit/s\\
+Hughes HL1120W & Cố định & Ăng-ten phẳng quét điện tử (ESA), modem tích hợp; thu 10{,}7--12{,}7, phát 14{,}0--14{,}5\,GHz \cite{hughes} & 195/32\,Mbit/s\\
+Kymeta Hawk u8 & Di động mặt đất (xe), tạm dừng & Ăng-ten phẳng toàn song công, tạo búp toàn ảnh (holographic metasurface); 4 tấm (2 phát, 2 thu); 90$\times$90$\times$14\,cm, $\approx$30\,kg; quét ngẩng 15--90\textdegree{} \cite{kymeta} & 190--195/32--35\,Mbit/s\\
+Intellian OW70M, OW11FM, OW10HM; Kymeta Peregrine u8 & Hàng hải & Parabol kép có radome; ăng-ten phẳng cho tàu \cite{intelsatmar} & tuỳ gói dịch vụ\\
+Thiết bị hàng không & Máy bay & ESA gắn trên thân, kết hợp đa quỹ đạo LEO/GEO qua các đối tác (Hughes, Panasonic, SES, Gogo) \cite{rgn2026} & tuỳ cấu hình\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{So sánh hai công nghệ ăng-ten}
+
+\begin{table}[htbp]
+\centering
+\caption{Ăng-ten parabol kép cơ khí so với ăng-ten phẳng quét điện tử.}
+\label{tab:antenna}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.1cm}XX@{}}
+\toprule
+\textbf{Tiêu chí} & \textbf{Parabol kép (vd. OW70L)} & \textbf{Phẳng quét điện tử (ESA)}\\
+\midrule
+Hệ số khuếch đại, $G/T$ & Cao, ổn định ở mọi góc & Giảm khi lái búp xa pháp tuyến (hiệu ứng ``scan loss'')\\
+Chuyển giao & Make-before-break nhờ 2 chảo & Lái búp điện tử gần như tức thời; hoặc nhiều tấm\\
+Bộ phận chuyển động & Có (mô-tơ, bệ) $\Rightarrow$ cần bảo trì & Không\\
+Phù hợp & Trạm cố định, backhaul, hàng hải & Xe, tàu nhỏ, máy bay; lắp nhanh\\
+Kích thước, lắp đặt & Lớn, lắp chuyên nghiệp & Gọn, mỏng\\
+Tiêu thụ điện & Trung bình & Thường cao hơn (nhiều phần tử RF)\\
+Giá & Cao & Cao (ví dụ Kymeta Hawk u8 giá bán lẻ cỡ 17\,500 USD \cite{kymetaprice})\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Trạm cổng -- Satellite Network Portal (SNP)}
+
+\subsection{Chức năng}
+SNP là ``cửa ngõ'' nối chòm vệ tinh với mạng mặt đất. Nó đảm nhận:
+\begin{itemize}
+  \item thu/phát băng Ka với các vệ tinh trong tầm nhìn, bám vệ tinh và chuyển giao giữa các ăng-ten;
+  \item điều chế/giải điều chế, mã hoá -- giải mã cho toàn bộ lưu lượng người dùng (vì vệ tinh trong suốt, \emph{toàn bộ}
+        ``trí tuệ'' của lớp vật lý nằm ở SNP và UT);
+  \item lập lịch tài nguyên vô tuyến, bù Doppler/trễ cho liên kết cổng;
+  \item chuyển lưu lượng vào lõi mạng và PoP qua cáp quang; thực thi yêu cầu pháp lý (hạ cánh lưu lượng tại quốc gia sở tại).
+\end{itemize}
+
+\subsection{Cấu hình vật lý}
+\begin{itemize}
+  \item \textbf{Ăng-ten}: ăng-ten parabol băng Ka bám vệ tinh, đường kính cỡ 2{,}4--3{,}5\,m (hồ sơ FCC nêu SNP Pha~1 dùng ăng-ten
+        3{,}5\,m) \cite{fcc2021}. Mỗi SNP có nhiều ăng-ten đặt cạnh nhau để cùng lúc làm việc với nhiều vệ tinh và chuyển giao:
+        ví dụ 8 ăng-ten tại Clewiston, Florida (SSC) \cite{ssc2019}; 15 ăng-ten tại Accra, Ghana \cite{tinsky2022};
+        16 ăng-ten tại Gandoul, Senegal (Sonatel) \cite{sonatel}; 27 ăng-ten tại Piteå, Thuỵ Điển \cite{pitea2023}.
+  \item \textbf{Phòng thiết bị}: modem băng gốc, hệ thống lõi, nguồn dự phòng, phòng kỹ thuật chuẩn Tier~III (ví dụ Sonatel).
+  \item \textbf{Đường truyền mặt đất}: cáp quang dung lượng lớn, thường có hai hướng dự phòng tới PoP.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.93,every node/.style={transform shape}]
+  % ăng-ten
+  \foreach \i in {0,...,5}{
+    \begin{scope}[shift={(\i*1.25,0)}]
+      \draw[thick,owdark] (0,0) -- (0,0.55);
+      \draw[thick,owblue,fill=owlight] (-0.45,0.95) arc (200:340:0.48) -- cycle;
+      \draw[owdark] (-0.25,0) -- (0.25,0);
+      \node[font=\tiny\sffamily] at (0,-0.22) {Ka \the\numexpr\i+1\relax};
+    \end{scope}
+  }
+  \node[font=\scriptsize\sffamily] at (7.6,0.5) {$\cdots$ (8--27 ăng-ten)};
+  \draw[owblue,dashed,rounded corners] (-0.7,-0.45) rectangle (8.6,1.35);
+  \node[font=\scriptsize\sffamily\bfseries,color=owblue,anchor=south west] at (-0.7,1.35) {Trường ăng-ten Ka bám vệ tinh (2{,}4--3{,}5 m)};
+  % thiết bị
+  \node[khoi,minimum width=2.3cm] (rf) at (0.6,-2.0) {RF Ka\\(LNA, HPA)};
+  \node[khoi,minimum width=2.3cm] (bb) at (4.0,-2.0) {Modem băng gốc\\(ACM, lập lịch)};
+  \node[khoi,minimum width=2.3cm] (core) at (7.4,-2.0) {Lõi mạng\\(phiên, APN)};
+  \node[khoicam,minimum width=2.0cm] (pop) at (10.8,-2.0) {PoP\\$\to$ Internet};
+  \node[khoixanh,minimum width=2.8cm] (ctrl) at (4.0,-3.7) {Điều khiển trạm\\(lịch bám/chuyển giao từ NOC)};
+  \draw[thick,{Stealth}-{Stealth}] (0.6,-0.45) -- (rf);
+  \draw[thick,{Stealth}-{Stealth}] (rf) -- (bb);
+  \draw[thick,{Stealth}-{Stealth}] (bb) -- (core);
+  \draw[thick,{Stealth}-{Stealth}] (core) -- node[below,font=\scriptsize\sffamily]{cáp quang} (pop);
+  \draw[muiten,dashed] (ctrl) -- (bb);
+  \draw[muiten,dashed] (ctrl.west) -| (rf.south);
+\end{tikzpicture}
+\caption{Cấu trúc nguyên lý của một trạm SNP.}
+\label{fig:snp}
+\end{figure}
+
+\subsection{Mạng lưới SNP và PoP}
+Theo nghiên cứu năm 2025, OneWeb có khoảng \textbf{40 SNP} (tính đến 05/2025, gồm cả hai trạm TT\&C Inuvik và Longyearbyen)
+và khoảng \textbf{29 PoP} đăng ký trên PeeringDB: 8 ở Bắc Mỹ, 3 ở Nam Mỹ, 2 ở châu Âu, 5 ở châu Phi, 9 ở châu Á, 2 ở châu Đại
+Dương \cite{uvic2025}. Năm 2021--2022, báo cáo thường niên của OneWeb cho biết mới có 9 SNP hoạt động và đã ký thoả thuận xây
+38 SNP ở 27 quốc gia \cite{ksg2023}. Một số ví dụ triển khai: Talkeetna (Alaska), Southbury và Santa Paula (Mỹ), Yellowknife
+(Canada), Maricá (Brazil), Hartebeesthoek (Nam Phi), Accra (Ghana), Gandoul (Senegal), Piteå (Thuỵ Điển), Mehsana (Ấn Độ).
+
+\section{Trạm TT\&C và trung tâm điều hành}
+
+Trạm TT\&C nhận dữ liệu đo xa (nhiệt độ, điện áp, trạng thái pin, tư thế), đo cự ly để xác định quỹ đạo và gửi lệnh điều
+khiển. Các trạm gần cực (Inuvik, Longyearbyen) có lợi thế lớn với quỹ đạo gần cực vì hầu như mọi vòng bay đều đi qua tầm nhìn.
+Dữ liệu được đưa về SOC/NOC để lập kế hoạch thao tác, lịch chuyển giao và cấu hình tải trọng.
+
+\begin{ghinho}
+\begin{itemize}
+  \item UT băng Ku: parabol kép (make-before-break) hoặc phẳng ESA; tốc độ tối đa cỡ 190--195/32--35\,Mbit/s; GNSS + lịch
+        thiên văn để bám và bù Doppler.
+  \item SNP băng Ka: 8--27 ăng-ten 2{,}4--3{,}5\,m/trạm, $\approx$40 trạm toàn cầu; là nơi chứa toàn bộ xử lý băng gốc vì vệ
+        tinh trong suốt.
+  \item PoP $\approx$29 điểm: nơi neo địa chỉ IP và kết nối Internet.
+\end{itemize}
+\end{ghinho}
+
+\begin{thuyettrinh}
+Nên mang theo ảnh thật (nếu có) của một UT parabol kép và một UT phẳng để khán giả hình dung. Thông điệp: \emph{``Vì vệ tinh
+`ngốc', mặt đất phải `thông minh': toàn bộ xử lý tín hiệu, lập lịch, chuyển giao đều nằm ở UT và SNP.''}
+\end{thuyettrinh}
+
+%% ============================================================================
+\chapter{Hạn chế, vấn đề tồn tại và đánh giá chất lượng}\label{ch:danhgia}
+%% ============================================================================
+
+\section{Đánh giá chất lượng dịch vụ}
+
+\subsection{Bộ chỉ tiêu đánh giá}
+Chất lượng một hệ thống Internet vệ tinh thường được đánh giá theo các chỉ tiêu: (1) độ trễ và độ biến thiên trễ (jitter);
+(2) thông lượng người dùng và dung lượng hệ thống; (3) độ khả dụng (tỉ lệ thời gian có dịch vụ, ảnh hưởng của mưa, chuyển
+giao); (4) vùng phủ (địa lý và pháp lý); (5) chi phí thiết bị và dịch vụ.
+
+\subsection{Độ trễ}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar,width=0.62\textwidth,height=7.2cm,
+  xlabel={RTT (ms)},xmin=0,xmax=560,
+  ytick={1,2,3,4,5,6},
+  yticklabels={OneWeb -- không gian (lý thuyết),OneWeb -- tối thiểu đo được,OneWeb -- Alaska,OneWeb -- Bắc Cực (PoP London),OneWeb -- mức cao khi đổi SNP,GEO -- lý thuyết tối thiểu},
+  y tick label style={font=\footnotesize\sffamily,align=right},
+  tick label style={font=\footnotesize},label style={font=\small},
+  nodes near coords,nodes near coords style={font=\scriptsize},
+  bar width=9pt,ymin=0.4,ymax=6.6,xmajorgrids,grid style={gray!20}]
+  \addplot[fill=owblue!70,draw=owblue] coordinates {
+    (16,1) (45,2) (70,3) (95,4) (100,5) (477,6)};
+\end{axis}
+\end{tikzpicture}
+\caption{So sánh RTT: giá trị lý thuyết (nhóm tự tính) và giá trị đo đạc của nghiên cứu độc lập \cite{uvic2025}. Giá trị
+``Bắc Cực'' lấy trung bình khoảng 90--100\,ms.}
+\label{fig:latency}
+\end{figure}
+
+Các kết quả đo đạc độc lập năm 2025 (Đại học Victoria) \cite{uvic2025,isoc2025}:
+\begin{itemize}
+  \item UT ở Trung Tây Hoa Kỳ (PoP Ashburn): RTT tối thiểu theo ngày 45{,}1\,ms; khoảng 76\,\% số mẫu nằm ở mức thấp, 24\,\%
+        vượt 100\,ms. Phân bố có \textbf{hai đỉnh} quanh 50\,ms và 100\,ms do chuyển giao SNP.
+  \item UT ở Bắc Cực (PoP London): RTT tối thiểu khoảng 90--100\,ms; riêng đoạn cáp biển Svalbard (2714\,km) có thể thêm
+        khoảng 20\,ms.
+  \item UT ở Alaska (chỉ dùng SNP Talkeetna): RTT tối thiểu khoảng 70\,ms, không có hiện tượng hai đỉnh.
+  \item Một thử nghiệm trước đó ở Phần Lan đo trễ đường xuống khoảng 55--65\,ms và đường lên 114--136\,ms (một chiều, UDP).
+\end{itemize}
+
+\textbf{Nhận xét}: độ trễ của OneWeb thấp hơn GEO khoảng một bậc độ lớn và phù hợp với mức quảng cáo ``dưới 70\,ms'' trong
+điều kiện thuận lợi. Tuy nhiên, \emph{vị trí SNP và PoP chi phối độ trễ nhiều hơn chuyển giao vệ tinh}; độ trễ không ổn định
+ở những vùng hay đổi SNP. Đây là hệ quả trực tiếp của việc không có ISL.
+
+\subsection{Thông lượng và dung lượng}
+
+\begin{itemize}
+  \item \textbf{Thông lượng người dùng}: các gói dịch vụ phổ biến là 50/10 hoặc 100/20\,Mbit/s, đôi khi có giới hạn dữ liệu
+        hằng tháng (ví dụ quá 100\,GB thì hạ xuống 1\,Mbit/s); đo đạc cho thấy OneWeb nhìn chung đáp ứng SLA; trong các thuật
+        toán điều khiển tắc nghẽn TCP, BBR cho kết quả tốt nhất \cite{uvic2025}. Tốc độ tối đa của thiết bị đầu cuối khoảng
+        195/32\,Mbit/s.
+  \item \textbf{Dung lượng hệ thống}: nhà phân phối công bố dung lượng khả dụng trên 1{,}1\,Tbit/s \cite{groundcontrol}; mô phỏng
+        độc lập cho khoảng 1{,}44--1{,}56\,Tbit/s \cite{delportillo2019,pachler2021}, trung bình khoảng 2{,}2\,Gbit/s/vệ tinh.
+        Để so sánh, một vệ tinh GEO thông lượng cao (HTS) đơn lẻ đã có thể đạt hàng chục đến hàng trăm Gbit/s.
+\end{itemize}
+
+\subsection{Độ khả dụng và vùng phủ}
+\begin{itemize}
+  \item \textbf{Phủ địa lý}: toàn cầu kể cả hai cực (ưu thế rõ rệt so với GEO), với điều kiện có SNP trong tầm; còn thiếu ở
+        một số vùng đại dương xa.
+  \item \textbf{Phủ pháp lý}: dịch vụ chỉ cung cấp được ở quốc gia đã cấp phép. Ví dụ: Hàn Quốc cấp phép năm 2025, Namibia năm
+        2026; Ấn Độ đã cấp phép dịch vụ nhưng còn chờ phân bổ phổ tần \cite{korea2025,namibia2026,india2023}. Tại Việt Nam, Nghị
+        quyết 193/2025/QH15 và Quyết định 659/QĐ-TTg (2025) cho phép thí điểm có kiểm soát dịch vụ viễn thông vệ tinh LEO --
+        doanh nghiệp được thí điểm là SpaceX (Starlink) \cite{vnleo}.
+  \item \textbf{Ảnh hưởng thời tiết}: băng Ku ít nhạy với mưa hơn Ka, cộng với góc ngẩng cao nên đường truyền người dùng khá bền;
+        liên kết cổng Ka dễ bị mưa hơn, được bù bằng ăng-ten lớn và đa dạng trạm (nhiều SNP).
+  \item \textbf{Gián đoạn do chuyển giao}: đo đạc ghi nhận ``thỉnh thoảng có gián đoạn'' và trường hợp UT chuyển qua lại giữa
+        vài vệ tinh, nhưng chưa có số liệu tỉ lệ mất gói công bố \cite{uvic2025}.
+\end{itemize}
+
+\section{Các hạn chế kỹ thuật}
+
+\begin{enumerate}
+  \item \textbf{Không có ISL} $\Rightarrow$ phụ thuộc SNP và cáp quang mặt đất; vùng đại dương xa không phục vụ được; trễ nhảy bậc
+        khi đổi SNP (Chương~\ref{ch:isl}).
+  \item \textbf{Búp sóng cố định, tải trọng trong suốt} $\Rightarrow$ không điều hướng/định hình búp, không ``dồn'' dung lượng tới
+        nơi có nhu cầu; một búp có thể bão hoà sớm trong khi vệ tinh còn dư dung lượng; vai trò bị động trong điều phối phổ
+        với các hệ NGSO khác \cite{delportillo2019}.
+  \item \textbf{Dung lượng tổng thấp} ($\sim$1{,}1--1{,}5\,Tbit/s) so với nhu cầu băng rộng đại chúng $\Rightarrow$ OneWeb phù hợp thị
+        trường B2B/B2G hơn là bán lẻ hộ gia đình.
+  \item \textbf{Phân bố dung lượng lệch về vĩ độ cao} do hình học quỹ đạo cực; vùng nhiệt đới (trong đó có Việt Nam) vừa có mật độ
+        vệ tinh thấp nhất vừa chịu ràng buộc tránh nhiễu GEO.
+  \item \textbf{Độ cao 1200\,km}: trễ và suy hao lớn hơn các chòm ở 500--600\,km; yêu cầu ăng-ten UT có $G/T$ lớn.
+  \item \textbf{Thiết bị đầu cuối đắt và cồng kềnh}: giá cỡ hàng nghìn đến hơn mười nghìn USD, lắp đặt chuyên nghiệp; khó phổ cập.
+  \item \textbf{Tuổi thọ ngắn}: $\approx$5 năm $\Rightarrow$ chi phí thay thế lớn và liên tục (ước tính khoảng 2{,}2 tỉ euro cho chương trình
+        làm mới \cite{sir2026}).
+  \item \textbf{Rác vũ trụ ở 1200\,km}: vệ tinh hỏng tồn tại rất lâu; phụ thuộc vào khả năng chủ động hạ quỹ đạo hoặc dịch vụ ADR
+        chưa được chứng minh thương mại.
+\end{enumerate}
+
+\section{Các vấn đề tồn tại về triển khai, kinh doanh và pháp lý}
+
+\begin{itemize}
+  \item \textbf{Rủi ro tài chính}: phá sản năm 2020 khi mới có 74 vệ tinh; sau sáp nhập, Eutelsat phải ổn định bảng cân đối trước
+        khi đặt đơn hàng thay thế lớn (đơn 340 vệ tinh phải chờ đến 01/2026) \cite{sir2026}.
+  \item \textbf{Rủi ro địa chính trị trong chuỗi phóng}: mất quyền tiếp cận Soyuz năm 2022, mất 36 vệ tinh tại Baikonur; phụ thuộc vào
+        SpaceX -- đối thủ cạnh tranh trực tiếp -- cho nhiều lần phóng; tên lửa châu Âu (Ariane~6) kín lịch 2026--2027 \cite{altagrove2026}.
+  \item \textbf{Cấp phép từng quốc gia}: mỗi thị trường cần giấy phép dịch vụ, phổ tần và thường cả SNP/PoP trong nước; tiến trình
+        chậm và khác nhau giữa các nước.
+  \item \textbf{Cạnh tranh}: các chòm LEO khác có quy mô lớn hơn nhiều, dùng ISL quang và thiết bị đầu cuối giá thấp; OneWeb định vị
+        vào phân khúc doanh nghiệp, chính phủ, ``chủ quyền châu Âu''.
+  \item \textbf{Chuyển tiếp thế hệ}: phải giữ tương thích ngược với hàng chục nghìn UT đã bán trong khi chuẩn bị chuyển sang
+        IRIS\textsuperscript{2} đầu thập niên 2030.
+\end{itemize}
+
+\section{Phân tích SWOT}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  o/.style={draw,rounded corners=3pt,minimum width=7.3cm,minimum height=5.0cm,text width=6.9cm,align=left,
+            font=\footnotesize,inner sep=6pt,anchor=north west}]
+  \node[o,fill=green!8,draw=owgreen] (S) at (0,0) {\textbf{\color{owgreen}S -- Điểm mạnh}\\[2pt]
+   $\bullet$ Phủ toàn cầu thực sự, kể cả hai cực\\
+   $\bullet$ Trễ thấp (cỡ 45--100\,ms) so với GEO\\
+   $\bullet$ Vệ tinh đơn giản, rẻ, sản xuất hàng loạt\\
+   $\bullet$ Góc ngẩng cao: ít che khuất, ít nhiễu\\
+   $\bullet$ Hạ tầng SNP trong nước: thuận lợi cấp phép, bảo mật\\
+   $\bullet$ Hậu thuẫn của Eutelsat, Pháp, Anh, EU (IRIS\textsuperscript{2})};
+  \node[o,fill=red!6,draw=owred] (W) at (7.6,0) {\textbf{\color{owred}W -- Điểm yếu}\\[2pt]
+   $\bullet$ Không có ISL; phụ thuộc SNP và cáp quang\\
+   $\bullet$ Búp cố định, bent-pipe: kém linh hoạt\\
+   $\bullet$ Dung lượng tổng thấp ($\sim$1{,}1--1{,}5 Tbit/s)\\
+   $\bullet$ Dung lượng mỏng ở vùng nhiệt đới\\
+   $\bullet$ Thiết bị đầu cuối đắt, cồng kềnh\\
+   $\bullet$ Tuổi thọ vệ tinh ngắn ($\approx$5 năm)};
+  \node[o,fill=blue!5,draw=owblue] (O) at (0,-5.3) {\textbf{\color{owblue}O -- Cơ hội}\\[2pt]
+   $\bullet$ Nhu cầu ``chủ quyền'' của châu Âu, chính phủ, quốc phòng\\
+   $\bullet$ Backhaul 4G/5G vùng xa; tích hợp 5G NTN\\
+   $\bullet$ Hàng hải, hàng không, Bắc Cực\\
+   $\bullet$ Dịch vụ đa quỹ đạo kết hợp GEO của Eutelsat\\
+   $\bullet$ Vệ tinh Gen~1.5 có hosted payload\\
+   $\bullet$ Chuyển tiếp sang IRIS\textsuperscript{2} (ISL quang)};
+  \node[o,fill=orange!8,draw=oworange] (T) at (7.6,-5.3) {\textbf{\color{oworange}T -- Thách thức}\\[2pt]
+   $\bullet$ Đối thủ LEO quy mô lớn hơn nhiều lần, giá thấp\\
+   $\bullet$ Phụ thuộc dịch vụ phóng của đối thủ\\
+   $\bullet$ Chi phí thay thế lớn và liên tục\\
+   $\bullet$ Rủi ro cấp phép từng quốc gia\\
+   $\bullet$ Rác vũ trụ, va chạm ở 1200 km\\
+   $\bullet$ Cạnh tranh phổ tần với các hệ NGSO khác};
+\end{tikzpicture}
+\caption{Phân tích SWOT hệ thống OneWeb.}
+\label{fig:swot}
+\end{figure}
+
+\section{Đánh giá tổng hợp}
+
+\begin{table}[htbp]
+\centering
+\caption{Đánh giá định tính theo tiêu chí (thang 1--5, đánh giá của nhóm dựa trên các số liệu đã dẫn).}
+\label{tab:danhgia}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.5cm}cX@{}}
+\toprule
+\textbf{Tiêu chí} & \textbf{Điểm} & \textbf{Lý do}\\
+\midrule
+Vùng phủ địa lý & 4{,}5 & Toàn cầu kể cả cực; thiếu ở một số vùng đại dương xa SNP\\
+Độ trễ & 4 & 45--100\,ms; tốt hơn GEO nhiều nhưng biến động khi đổi SNP\\
+Thông lượng người dùng & 3{,}5 & Đáp ứng SLA 50--100\,Mbit/s; tối đa $\approx$195\,Mbit/s\\
+Dung lượng hệ thống & 2{,}5 & $\sim$1{,}1--1{,}5\,Tbit/s cho toàn cầu; phân bố không đều\\
+Độ ổn định/khả dụng & 3{,}5 & Ku và góc ngẩng cao bền; phụ thuộc SNP và cáp quang\\
+Tính linh hoạt kỹ thuật & 2 & Búp cố định, bent-pipe, không ISL\\
+Chi phí thiết bị & 2 & UT cấp chuyên nghiệp, giá cao\\
+Bảo mật, chủ quyền dữ liệu & 4 & Hạ cánh lưu lượng trong nước, phục vụ chính phủ\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Kết luận đánh giá}: OneWeb Gen~1 là một lời giải \emph{đơn giản và đáng tin cậy} cho bài toán ``Internet trễ thấp ở mọi
+nơi cho doanh nghiệp và chính phủ''. Hệ thống đạt mục tiêu về vùng phủ và độ trễ, nhưng bị giới hạn về dung lượng và độ linh
+hoạt do ba quyết định thiết kế gốc: tải trọng bent-pipe, búp cố định và không có ISL.
+
+\begin{thuyettrinh}
+Kết thúc phần đánh giá bằng Hình~\ref{fig:latency} (độ trễ) và Bảng~\ref{tab:danhgia}. Câu chốt: \emph{``OneWeb thắng ở `phủ
+mọi nơi' và `trễ thấp', nhưng thua ở `nhiều dung lượng' và `linh hoạt' -- và gần như mọi điểm yếu đều quy về ba chữ: bent-pipe,
+búp cố định, không ISL.''}
+\end{thuyettrinh}
+
+%% ============================================================================
+\chapter{Kết luận và hướng phát triển}\label{ch:ketluan}
+%% ============================================================================
+
+\section{Tổng kết}
+
+Báo cáo đã trình bày giải pháp kỹ thuật của OneWeb theo năm nội dung của đề tài:
+\begin{enumerate}
+  \item \textbf{Vệ tinh và thông số triển khai}: khoảng 650 vệ tinh $\approx$150\,kg trên nền Arrow, quỹ đạo 1200\,km nghiêng
+        87{,}9\textdegree, 12 mặt phẳng $\times$ 49 vệ tinh, chu kỳ $\approx$109 phút; Ku cho người dùng, Ka cho trạm cổng;
+        pin mặt trời + Li-ion (nhật thực tới $\approx$35 phút/vòng); đẩy điện xenon; tuổi thọ $\approx$5 năm; triển khai qua
+        20 lần phóng trên ba loại tên lửa.
+  \item \textbf{Giao tiếp giữa vệ tinh}: Gen~1 không có ISL; mọi phối hợp đi qua mặt đất; ISL quang sẽ có ở các thế hệ sau
+        (IRIS\textsuperscript{2}).
+  \item \textbf{Giao tiếp vệ tinh -- mặt đất}: bent-pipe Ku/Ka một chặng; sáu nhóm vấn đề do chuyển động (khoảng cách, Doppler,
+        bám, chuyển giao, nhiễu GEO, di động IP) và giải pháp tương ứng.
+  \item \textbf{Thiết bị mặt đất}: UT parabol kép hoặc ESA; SNP nhiều ăng-ten Ka; PoP neo IP; TT\&C gần cực.
+  \item \textbf{Hạn chế và chất lượng}: trễ 45--100\,ms, thông lượng đáp ứng SLA, phủ toàn cầu; hạn chế về dung lượng, độ linh
+        hoạt, phụ thuộc SNP, chi phí thiết bị và tuổi thọ.
+\end{enumerate}
+
+\section{Lộ trình phát triển}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=0.5cm,
+  pha/.style={rounded corners=3pt,draw,align=left,font=\scriptsize\sffamily,text width=3.3cm,minimum height=3.4cm,anchor=north,inner sep=5pt}]
+  \node[pha,fill=owlight,draw=owblue] (g1) at (0,0) {\textbf{\small Gen 1 (2019--2024)}\\[3pt]
+    $\approx$650 vệ tinh\\ bent-pipe, 16 búp cố định\\ không ISL\\ $\sim$1{,}1--1{,}5 Tbit/s\\ $\approx$40 SNP};
+  \node[pha,fill=green!8,draw=owgreen] (g15) at (3.9,0) {\textbf{\small Thay thế + Gen 1.5 (2026--2030)}\\[3pt]
+    440 + 229 = 669 vệ tinh (Airbus)\\ tương thích UT cũ\\ định nghĩa bằng phần mềm, hosted payload\\ mục tiêu $\approx$1300 vệ tinh};
+  \node[pha,fill=orange!8,draw=oworange] (iris) at (7.8,0) {\textbf{\small IRIS\textsuperscript{2} (từ $\sim$2029--2030+)}\\[3pt]
+    EU, đa quỹ đạo LEO + MEO\\ ISL quang\\ Eutelsat dẫn dắt phần LEO\\ phục vụ chính phủ + thương mại};
+  \node[pha,fill=gray!8,draw=owgray] (joey) at (11.7,0) {\textbf{\small Công nghệ nền (JoeySat, 2023)}\\[3pt]
+    tải trọng số tái sinh\\ tạo búp số\\ beam hopping\\ mảng quét điện tử};
+  \draw[muiten] (g1.east |- 0,-1.7) -- (g15.west |- 0,-1.7);
+  \draw[muiten] (g15.east |- 0,-1.7) -- (iris.west |- 0,-1.7);
+  \draw[muiten,dashed,owgray] (joey.west |- 0,-2.3) -- (iris.east |- 0,-2.3);
+\end{tikzpicture}
+\caption{Lộ trình phát triển của OneWeb.}
+\label{fig:roadmap}
+\end{figure}
+
+Những xu hướng kỹ thuật chính cho các thế hệ tiếp theo:
+\begin{itemize}
+  \item \textbf{Tải trọng số tái sinh} thay cho bent-pipe: xử lý gói trên vệ tinh, cho phép định tuyến và ISL.
+  \item \textbf{ISL quang}: giảm phụ thuộc SNP, phủ đại dương, tăng khả năng chống chịu.
+  \item \textbf{Tạo búp số, nhảy búp}: dồn dung lượng tới nơi có nhu cầu, quản lý nhiễu chủ động.
+  \item \textbf{Tích hợp 5G NTN}: chuẩn hoá giao diện theo 3GPP, đưa vệ tinh thành một phần của mạng di động.
+  \item \textbf{Bền vững không gian}: tấm docking, khả năng hạ quỹ đạo có kiểm soát, dịch vụ ADR.
+\end{itemize}
+
+\section{Bài học rút ra}
+
+OneWeb cho thấy rõ một nguyên lý của thiết kế hệ thống: \emph{mỗi quyết định ở tầng vệ tinh lan truyền xuống toàn bộ hệ thống}.
+Chọn bent-pipe và không ISL làm vệ tinh rẻ, ra thị trường nhanh -- nhưng đẩy độ phức tạp xuống mặt đất (40 SNP, mạng cáp quang,
+lõi kiểu di động) và khoá dung lượng ở mức thấp. Chọn quỹ đạo cực ở 1200\,km cho vùng phủ toàn cầu với ít vệ tinh -- nhưng dồn
+dung lượng về vùng vĩ độ cao và kéo theo bài toán rác vũ trụ. Hiểu được chuỗi nhân quả này là mục tiêu chính của đề tài.
+
+\begin{thuyettrinh}[Gợi ý cấu trúc bài thuyết trình 15--20 phút]
+\begin{enumerate}[leftmargin=*]
+  \item (1 phút) Mở đầu: GEO 477\,ms vs LEO $\sim$20--30\,ms; OneWeb là ai (Hình~\ref{fig:timeline}).
+  \item (2 phút) Kiến trúc 3 phân đoạn (Hình~\ref{fig:kientruc}) -- câu chốt ``mạng hình sao, vệ tinh là ống dẫn''.
+  \item (4 phút) Vệ tinh, quỹ đạo, tần số, năng lượng, tuổi thọ (Hình~\ref{fig:sao}, \ref{fig:bupsong}, \ref{fig:matdo}, Bảng~\ref{tab:tanso}).
+  \item (2 phút) Không ISL và hệ quả (Hình~\ref{fig:islcompare}).
+  \item (5 phút) Sáu vấn đề khi vệ tinh chuyển động (Hình~\ref{fig:doppler}, \ref{fig:handover}, \ref{fig:pitch}).
+  \item (2 phút) Thiết bị mặt đất (Bảng~\ref{tab:ut}, Hình~\ref{fig:snp}).
+  \item (3 phút) Đánh giá chất lượng, hạn chế, SWOT (Hình~\ref{fig:latency}, \ref{fig:swot}), lộ trình (Hình~\ref{fig:roadmap}).
+  \item (1 phút) Kết luận: ``bent-pipe -- búp cố định -- không ISL''.
+\end{enumerate}
+\end{thuyettrinh}
+
+%% ============================================================================
+\appendix
+\chapter{Tổng hợp công thức và cách tính}\label{app:congthuc}
+%% ============================================================================
+
+\begin{table}[htbp]
+\centering
+\caption{Hằng số dùng trong báo cáo.}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Ký hiệu & Ý nghĩa & Giá trị\\
+\midrule
+$\mu$ & Hằng số hấp dẫn địa tâm & 398\,600{,}4\,km$^3$/s$^2$\\
+$R_E$ & Bán kính Trái Đất trung bình & 6371\,km\\
+$h$ & Độ cao quỹ đạo OneWeb & 1200\,km\\
+$r=R_E+h$ & Bán kính quỹ đạo & 7571\,km\\
+$c$ & Vận tốc ánh sáng & 299\,792{,}458\,km/s\\
+$k$ & Hằng số Boltzmann & $1{,}38\times10^{-23}$\,J/K ($-228{,}6$\,dBW/K/Hz)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A.1. Vận tốc và chu kỳ quỹ đạo tròn.} Cân bằng lực hấp dẫn và lực hướng tâm: $\dfrac{\mu m}{r^2} = \dfrac{m v^2}{r}
+\Rightarrow v = \sqrt{\mu/r}$; chu kỳ $T = 2\pi r / v = 2\pi\sqrt{r^3/\mu}$. Với $r = 7571$\,km: $v = 7{,}256$\,km/s,
+$T = 6556$\,s $= 109{,}3$\,phút.
+
+\paragraph{A.2. Vận tốc vết chiếu.} $v_g = v R_E / r = 6{,}106$\,km/s (bỏ qua quay của Trái Đất; tại xích đạo mặt đất quay với
+$\approx 0{,}46$\,km/s, vuông góc với vết bay của quỹ đạo cực).
+
+\paragraph{A.3. Hình học tầm nhìn.} Áp dụng định lý sin trong tam giác O--trạm--vệ tinh: $\dfrac{R_E}{\sin\eta} =
+\dfrac{r}{\sin(90^\circ+\varepsilon)}$ $\Rightarrow$ $\sin\eta = \dfrac{R_E\cos\varepsilon}{r}$; tổng ba góc:
+$\lambda = 90^\circ - \varepsilon - \eta$; định lý cosin: $d^2 = R_E^2 + r^2 - 2R_E r\cos\lambda$, tương đương \eqref{eq:d}.
+Bán kính vùng phủ trên mặt đất: $R_E\lambda$ ($\lambda$ tính bằng radian).
+
+\paragraph{A.4. Doppler.} $f_D = -\dfrac{f}{c}\dot d$, với $\dot d = \dfrac{R_E\, r\, \omega\sin\lambda}{d} = \dfrac{R_E v\sin\lambda}{d}$.
+Tại góc ngẩng 55\textdegree: $\lambda = 6{,}14^\circ$, $d = 1412$\,km $\Rightarrow$ $\dot d = 3{,}50$\,km/s;
+$f_D(11{,}7\,\text{GHz}) = 11{,}7\times10^9 \times 3{,}50/299\,792 \approx 137$\,kHz.
+
+\paragraph{A.5. Nhật thực.} Góc nửa cung tối $\rho$ thoả $\cos\rho = \sqrt{h^2+2R_Eh}/(r\cos\beta)$; tỉ lệ tối $f_e = \rho/180^\circ$.
+Với $\beta=0$: $\cos\rho = 4090/7571 = 0{,}540 \Rightarrow \rho = 57{,}3^\circ \Rightarrow f_e = 31{,}8\,\% \Rightarrow 34{,}8$\,phút.
+
+\paragraph{A.6. Suy hao không gian tự do và hệ số khuếch đại ăng-ten.}
+$L_{\text{FS}} = \left(\dfrac{4\pi d}{\lambda}\right)^2$ $\Rightarrow$ $L_{\text{FS}}[\text{dB}] = 92{,}45 + 20\log d_{\text{km}} + 20\log f_{\text{GHz}}$;
+$G = \eta_a\left(\dfrac{\pi D}{\lambda}\right)^2$. So sánh độ cao 1200\,km với 550\,km ở thiên đỉnh: $20\log(1200/550) = 6{,}8$\,dB.
+
+\paragraph{A.7. Thông lượng một búp.} $R_b = \dfrac{B}{1+\alpha}\times \eta_{\text{MODCOD}}$, với $B$ là băng thông kênh, $\alpha$ là
+hệ số roll-off, $\eta_{\text{MODCOD}}$ là hiệu suất phổ (bit/ký hiệu sau mã hoá).
+
+%% ============================================================================
+\chapter{Câu hỏi ôn tập và gợi ý trả lời}\label{app:hoidap}
+%% ============================================================================
+
+\begin{enumerate}[label=\textbf{Câu \arabic*.},leftmargin=*,itemsep=6pt]
+\item \textbf{Vì sao OneWeb chọn quỹ đạo gần cực 87{,}9\textdegree{} mà không chọn góc nghiêng 53--55\textdegree{} như nhiều
+chòm khác?}\\
+\emph{Gợi ý}: mục tiêu ban đầu là phủ \emph{toàn cầu}, kể cả Bắc Cực, Nam Cực, hàng hải và hàng không tuyến cực -- những nơi GEO
+không phủ được. Quỹ đạo cực cho phép phủ mọi vĩ độ với số mặt phẳng ít; đổi lại mật độ vệ tinh dồn về cực.
+
+\item \textbf{Nếu không có ISL, làm sao một vệ tinh ở trên Thái Bình Dương phục vụ được tàu biển?}\\
+\emph{Gợi ý}: chỉ phục vụ được nếu cùng lúc vệ tinh nhìn thấy một SNP (trên đảo hoặc bờ biển gần). Nếu không có SNP trong
+tầm thì không phục vụ được -- đó là lý do cần SNP ở Fiji, Polynésie, Saint Helena\ldots
+
+\item \textbf{Progressive pitch là gì? Tại sao chỉ cần ở gần xích đạo?}\\
+\emph{Gợi ý}: nghiêng dần vệ tinh quanh trục pitch để búp sóng lệch khỏi đường thẳng nối trạm mặt đất với cung GEO. Cung GEO
+nằm trên mặt phẳng xích đạo, nên nguy cơ thẳng hàng lớn nhất khi vệ tinh LEO ở vĩ độ thấp; ở vĩ độ cao góc tách tự nhiên đã lớn.
+
+\item \textbf{Vì sao thiết bị đầu cuối OneWeb thường có hai chảo ăng-ten?}\\
+\emph{Gợi ý}: để chuyển giao vệ tinh theo kiểu make-before-break: chảo phụ bắt vệ tinh mới trước khi chảo chính rời vệ tinh cũ,
+tránh gián đoạn do thời gian quay ăng-ten.
+
+\item \textbf{Ước lượng Doppler cực đại trên đường xuống Ku. Làm thế nào để bù?}\\
+\emph{Gợi ý}: cỡ $\pm$137\,kHz ở 11{,}7\,GHz (góc ngẩng 55\textdegree). UT biết vị trí (GNSS) và quỹ đạo vệ tinh (ephemeris) nên
+tính trước và bù; phần dư do vòng khoá tần số xử lý.
+
+\item \textbf{Tại sao độ trễ đo được (45\,ms) lại lớn hơn nhiều so với độ trễ truyền sóng lý thuyết (16--28\,ms)?}\\
+\emph{Gợi ý}: cộng thêm xử lý modem, khung MAC, lập lịch, xếp hàng và đoạn cáp quang từ SNP tới PoP; khi đổi SNP xa PoP thì
+tăng thêm đáng kể.
+
+\item \textbf{Ưu, nhược điểm của tải trọng bent-pipe?}\\
+\emph{Gợi ý}: ưu -- đơn giản, rẻ, nhẹ, nâng cấp dịch vụ bằng thiết bị mặt đất; nhược -- không ISL, không định tuyến trên quỹ đạo,
+kém linh hoạt tài nguyên, phụ thuộc SNP.
+
+\item \textbf{Vì sao vùng nhiệt đới như Việt Nam là nơi OneWeb có dung lượng thấp nhất?}\\
+\emph{Gợi ý}: (1) mật độ vệ tinh thấp nhất ở xích đạo (Hình~\ref{fig:matdo}); (2) ràng buộc tránh nhiễu GEO buộc nghiêng/tắt búp;
+(3) cần SNP trong khu vực; (4) vấn đề cấp phép.
+
+\item \textbf{Tại sao OneWeb phải thay thế vệ tinh chỉ sau khoảng 5 năm, trong khi GEO hoạt động 15 năm?}\\
+\emph{Gợi ý}: vệ tinh nhỏ, linh kiện thương mại, nhiên liệu hạn chế, môi trường bức xạ ở 1200\,km; triết lý ``rẻ và thay nhanh''
+đồng thời cho phép cập nhật công nghệ theo chu kỳ.
+
+\item \textbf{So với GEO, OneWeb phù hợp với ứng dụng nào hơn?}\\
+\emph{Gợi ý}: ứng dụng nhạy trễ (hội nghị truyền hình, VPN doanh nghiệp, backhaul 4G/5G, điều khiển từ xa), vùng vĩ độ cao, di động
+(tàu, máy bay); GEO vẫn lợi thế cho quảng bá truyền hình và dung lượng tập trung lớn.
+\end{enumerate}
+
+%% ============================================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+\markboth{Tài liệu tham khảo}{}
+\small
+
+\bibitem{delportillo2019} I. del Portillo, B.~G. Cameron, E.~F. Crawley, ``A technical comparison of three low earth orbit
+satellite constellation systems to provide global broadband,'' \emph{Acta Astronautica}, vol.~159, pp.~123--135, 2019.
+\url{https://doi.org/10.1016/j.actaastro.2019.03.040}
+
+\bibitem{pachler2021} N. Pachler, I. del Portillo, E.~F. Crawley, B.~G. Cameron, ``An updated comparison of four low Earth orbit
+satellite constellation systems to provide global broadband,'' IEEE ICC Workshops, 2021; trình bày tại NITRD JET, 04/2022.
+\url{https://www.nitrd.gov/nitrdgroups/images/2022/JET-Nils-Pachler-04192022.pdf}
+
+\bibitem{uvic2025} J. Zhao, J. Pan và cs., ``Network measurement study of the OneWeb satellite network,'' Network Traffic
+Measurement and Analysis Conference (TMA) 2025, Đại học Victoria.
+\url{https://pan.uvic.ca/~clarkzjw/static/tma25.pdf}
+
+\bibitem{isoc2025} J. Zhao, ``Measuring the OneWeb Satellite Network,'' Internet Society Pulse, 03/07/2025.
+\url{https://pulse.internetsociety.org/blog/measuring-the-oneweb-satellite-network}
+
+\bibitem{fcc2016} WorldVu Satellites Ltd. (OneWeb), Hồ sơ FCC SAT-LOI-20160428-00041, Technical Attachment, 2016.
+\url{https://fcc.report/IBFS/SAT-LOI-20160428-00041/1134939.pdf}
+
+\bibitem{fcc2020} OneWeb, Hồ sơ FCC SAT-MPL-20200526-00062 (sửa đổi Pha 1: 12 mặt phẳng $\times$ 49 vệ tinh), 2020.
+\url{https://fcc.report/IBFS/SAT-MPL-20200526-00062/2379565.pdf}
+
+\bibitem{fcc2021} OneWeb, Hồ sơ FCC SAT-APL-20210112-00007 (Pha 2), 2021.
+\url{https://fcc.report/IBFS/SAT-APL-20210112-00007/3493913.pdf}
+
+\bibitem{fccv} OneWeb, Hồ sơ FCC SAT-MPL-20211104-00144 (thành phần băng V), 2021.
+\url{https://fcc.report/IBFS/SAT-MPL-20211104-00144/13337509.pdf}
+
+\bibitem{unoosa2016} OneWeb, ``OneWeb Architecture,'' trình bày tại UNOOSA COPUOS STSC, 2016.
+\url{https://www.unoosa.org/documents/pdf/copuos/stsc/2016/tech-32E.pdf}
+
+\bibitem{zou2022} C. Zou và cs., ``Optimal Progressive Pitch for OneWeb Constellation with Seamless Coverage,''
+\emph{Sensors}, vol.~22, no.~16, 6302, 2022. \url{https://doi.org/10.3390/s22166302}
+
+\bibitem{li2021} T. Li và cs., ``Research on interference avoidance effect of OneWeb satellite constellation's progressive pitch
+strategy,'' \emph{Int. J. Satellite Communications and Networking}, 2021. \url{https://doi.org/10.1002/sat.1399}
+
+\bibitem{satcomguru} Satcom.guru, ``The public has its first good glance into what is OneWeb,'' 04/2016.
+\url{https://www.satcom.guru/2016/04/oneweb-first-look-at-their-filing.html}
+
+\bibitem{keeptrack} KeepTrack, ``ARROW Satellite Bus'' (danh mục vệ tinh), truy cập 11/2026.
+\url{https://keeptrack.space/satellites/buses/arrow}
+
+\bibitem{eoportal} eoPortal, ``OneWeb Minisatellite Constellation.'' \url{https://eoportal.org/satellite-missions/oneweb}
+
+\bibitem{airporttech} Airport Technology, ``OneWeb Satellite Constellation.''
+\url{https://www.airport-technology.com/projects/oneweb-satellite-constellation/}
+
+\bibitem{arrow} Airbus, ``Arrow -- platform brochure.'' \url{https://www.slideshare.net/slideshow/arrowbrochureus062821pdf/253483931}
+
+\bibitem{sfn2023} Spaceflight Now, ``Indian launch gives OneWeb enough satellites for global internet service,'' 26/03/2023.
+\url{https://spaceflightnow.com/2023/03/26/indian-launch-gives-oneweb-enough-satellites-for-global-internet-service/}
+
+\bibitem{isro2023} ISRO, ``LVM3 M3/OneWeb India-2 mission accomplished successfully,'' 26/03/2023.
+\url{https://www.isro.gov.in/ISRO_EN/LVM3_M3_OneWeb_India2_mission_successful.html}
+
+\bibitem{tecknexus2023} TeckNexus, ``OneWeb confirms successful deployment of 16 satellites including next-generation JoeySat,'' 2023.
+\url{https://tecknexus.com/5gnews-all/oneweb-confirms-successful-deployment-of-16-satellites-including-next-generation-joeysat/}
+
+\bibitem{spacenews2024} SpaceNews, ``SpaceX launches 20 in-orbit spares for Eutelsat OneWeb,'' 10/2024.
+\url{https://spacenews.com/?p=507406}
+
+\bibitem{nextspaceflight} Next Spaceflight, OneWeb launch details. \url{https://www.nextspaceflight.com/launches/details/818}
+
+\bibitem{satnews2026a} SatNews, ``Eutelsat Awards Airbus Contract for 340 Additional OneWeb LEO Satellites,'' 13/01/2026.
+\url{https://satnews.com/2026/01/13/eutelsat-awards-airbus-contract-for-340-additional-oneweb-leo-satellites/}
+
+\bibitem{sir2026} Space Intel Report, ``Eutelsat continues \$2.56-billion OneWeb refurbishment with 340-satellite order to Airbus,'' 01/2026.
+\url{https://www.spaceintelreport.com/eutelsat-continues-2-56-billion-oneweb-refurbishment-with-340-satellite-order-to-airbus-first-launches-in-2026/}
+
+\bibitem{altagrove2026} Space Intel Report (bản đăng lại), về khả năng dùng Falcon~9 và lịch Ariane~6.
+\url{https://www.altagrove.com/grovewire-news/eutelsat-continues-256-billion-oneweb-refurbishment-with-340-satellite-order-to-airbus-first-launches-in-2026}
+
+\bibitem{satnews2026c} SatNews, ``Eutelsat prepares for its next expansion'' (hợp đồng phóng MaiaSpace), 19/01/2026.
+\url{https://news.satnews.com/2026/01/19/eutelsat-prepares-for-its-next-expansion}
+
+\bibitem{rgn2026} Runway Girl Network, ``Eutelsat inks key agreements for OneWeb replenishment, IRIS\textsuperscript{2} buildout,'' 09/2026.
+\url{https://runwaygirlnetwork.com/2026/09/eutelsat-inks-key-agreements-for-oneweb-replenishment-iris%c2%b2-buildout/}
+
+\bibitem{satnews2026b} SatNews, ``Eutelsat Targets 1,300 OneWeb Satellites in Orbit by 2030 Ahead of IRIS\textsuperscript{2} Transition,'' 15/09/2026.
+\url{https://satnews.com/2026/09/15/eutelsat-targets-1300-oneweb-satellites-in-orbit-by-2030-ahead-of-iris%c2%b2-transition/}
+
+\bibitem{advtv2026} Advanced Television, ``Eutelsat, SpaceX ready for OneWeb launch,'' 11/11/2026.
+\url{https://www.advanced-television.com/?p=295620}
+
+\bibitem{paxex2026} PaxEx.Aero, ``Eutelsat adds 340 satellites to OneWeb refresh backlog,'' 2026.
+\url{https://paxex.aero/eutelsat-adds-340-satellites-to-oneweb-refresh-backlog}
+
+\bibitem{businesstoday2025} Business Today, ``Eutelsat OneWeb to deploy 340 satellites starting 2027,'' 19/12/2025.
+\url{https://www.businesstoday.in/amp/science/story/bt-exclusive-eutelsat-oneweb-to-deploy-340-satellites-in-gen-2-push-eyeing-isro-for-key-launches-507440-2025-12-19}
+
+\bibitem{astroscale} Astroscale, ``From Docking Plates to Debris Removal: Astroscale UK's Year in Review''; SpaceNews về ELSA-M.
+\url{https://www.astroscale.com/en/news/from-docking-plates-to-debris-removal-astroscale-uks-year-in-review}
+
+\bibitem{analysys} Analysys Mason, ``Gateway-Station Partnering with LEO Constellations.''
+\url{https://www.analysysmason.com/research/content/articles/gateway-station-partnering-with-leo-constellations/}
+
+\bibitem{ow70l} Intellian, ``OW70L -- Eutelsat OneWeb Dual Parabolic User Terminal'' (datasheet).
+\url{https://ipinternational.net/wp-content/uploads/2024/10/OW70L-.pdf}
+
+\bibitem{kymeta} Kymeta, ``Hawk u8 LEO'' (product sheet, 2024--2025); Eutelsat, ``Hawk u8.''
+\url{https://www.eutelsat.com/satellite-network/oneweb-leo-constellation/leo-equipment/hawk-u8}
+
+\bibitem{kymetaprice} Satellite Phone Store, ``Kymeta U8 Hawk OneWeb Satellite User Terminal.''
+\url{https://satellitephonestore.com/catalog/sale/details/kymeta-hawk-u8-oneweb}
+
+\bibitem{hughes} everything RF, ``Hughes HL1120W LEO User Terminal.''
+\url{https://www.everythingrf.com/products/satcom-terminals/hughes-network-systems/1048-1827-hl1120w}
+
+\bibitem{intelsatmar} Intelsat, ``FlexMaritime LEO Solution Overview,'' 2025.
+\url{https://www.intelsat.com/wp-content/uploads/2025/05/FlexMaritime-LEO-Solution-Overview.pdf}
+
+\bibitem{groundcontrol} Ground Control, ``OneWeb Satellite Network.'' \url{https://www.groundcontrol.com/products/oneweb/}
+
+\bibitem{ssc2019} SatNews, ``OneWeb's web expands even further in Florida with SSC's eight new antennas,'' 08/10/2019.
+\url{https://satnews.com/2019/10/08/onewebs-web-expands-even-further-in-florida-with-swedish-space-corporations-eight-new-antennas/}
+
+\bibitem{tinsky2022} Light Reading, ``OneWeb, TinSky team on LEO satellite gateway for West Africa,'' 05/2022.
+\url{https://www.lightreading.com/opticalip-networks/oneweb-tinsky-team-on-leo-satellite-gateway-for-west-africa/d/d-id/777773}
+
+\bibitem{sonatel} DCD, ``Sonatel deploys OneWeb ground station in Senegal.''
+\url{https://www.datacenterdynamics.com/en/news/sonatel-deploys-oneweb-ground-station-in-senegal/}
+
+\bibitem{pitea2023} Spacewatch Global, ``OneWeb and Arctic Space Technologies SNP in Piteå,'' 2023. \url{https://spacewatch.global/?p=49087}
+
+\bibitem{ksg2023} KSG India, ``India's first satellite network portal site'' (tóm tắt Indian Express), 08/2023.
+\url{https://ksgindia.com/study-material/today-s-editorial/todays-editorial-19-august-2023.html}
+
+\bibitem{korea2025} Capacity Media, ``Korea approves Eutelsat OneWeb LEO satellite rollout,'' 03/06/2025.
+\url{https://capacityglobal.com/news/korea-approves-eutelsat-oneweb-leo-satellite-rollout-in-landmark-regulatory-move/}
+
+\bibitem{namibia2026} Space in Africa, ``Namibia Licenses OneWeb for Satellite Broadband Services,'' 26/02/2026.
+\url{https://spaceinafrica.com/2026/02/26/namibia-licenses-oneweb-for-satellite-broadband-services/}
+
+\bibitem{india2023} Capacity Media, ``Indian space regulator grants first ever authorisation for satellite broadband services,'' 22/11/2023.
+\url{https://capacityglobal.com/news/indian-space-regulator-grants-first-ever-authorisation-for-satellite-broadband-services/}
+
+\bibitem{vnleo} Tài liệu tuyên truyền ``Internet vệ tinh tầm thấp'' (dẫn Nghị quyết 193/2025/QH15 và Quyết định 659/QĐ-TTg).
+\url{https://xasilolau.laichau.gov.vn/upload/105458/20260709/QR_code_96c43.docx}
+
+\end{thebibliography}
+
+
+
+\end{document}
